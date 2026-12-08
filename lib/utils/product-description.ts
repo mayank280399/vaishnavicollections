@@ -53,8 +53,16 @@ export function sanitizeProductDescription(value: string | null | undefined): st
     const href = (hrefMatch?.[1] ?? hrefMatch?.[2] ?? hrefMatch?.[3] ?? "").trim();
     if (!href) return "<a>";
     try {
-      const url = new URL(href, "https://vaishnavicollections.vercel.app");
-      if (!["http:", "https:", "mailto:"].includes(url.protocol)) return "<a>";
+      // Relative links need no site-specific base URL. Absolute links are
+      // accepted only when their scheme is HTTP, HTTPS, or mailto.
+      if (href.startsWith("//")) return "<a>";
+      let protocol: string | null = null;
+      try {
+        protocol = new URL(href).protocol;
+      } catch {
+        if (/^[a-z][a-z0-9+.-]*:/i.test(href)) return "<a>";
+      }
+      if (protocol && !["http:", "https:", "mailto:"].includes(protocol)) return "<a>";
       return `<a href="${escapeHtml(href)}" rel="nofollow noopener noreferrer" target="_blank">`;
     } catch {
       return "<a>";

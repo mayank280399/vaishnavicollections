@@ -1,8 +1,8 @@
 import type { MetadataRoute } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { buildSitemapEntries } from "@/lib/sitemap-utils";
+import { getSiteUrl } from "@/lib/site-url";
 
-const SITE_URL = "https://vaishnavicollections.vercel.app";
 const PAGE_SIZE = 1000;
 
 async function fetchAll<T>(query: {
@@ -54,7 +54,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   );
 
   return buildSitemapEntries({
-    siteUrl: SITE_URL,
+    siteUrl: getSiteUrl(),
     categories,
     products: products.map((product) => ({ ...product, hasPublicImage: productsWithImages.has(product.id) })),
   });
