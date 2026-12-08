@@ -9,6 +9,7 @@ import CollectionBanner from "@/components/(storefront)/collection/CollectionBan
 import BreadCrumb from "@/components/(storefront)/collection/BreadCrumb";
 import { ShoppingBag } from "lucide-react";
 import StorefrontRouteLoading from "@/components/(storefront)/collection/StorefrontRouteLoading";
+import { getSiteUrl } from "@/lib/site-url";
 
 
 type PageProps = {
@@ -47,7 +48,7 @@ type ProductImage = {
   is_primary: boolean | null;
 };
 
-const SITE_URL = "https://vaishnavicollections.vercel.app";
+const SITE_URL = getSiteUrl();;
 
 /* =========================================================
    PARENT CATEGORY

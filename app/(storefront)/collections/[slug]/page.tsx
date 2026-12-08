@@ -15,6 +15,7 @@ import CollectionSubcategoryCard, { CollectionSubcategory } from "@/components/(
 import CollectionProductGrid, { CollectionProduct } from "@/components/(storefront)/collection/CollectionProductGrid";
 import CollectionBanner from "@/components/(storefront)/collection/CollectionBanner";
 import BreadCrumb from "@/components/(storefront)/collection/BreadCrumb";
+import { getSiteUrl } from "@/lib/site-url";
 
 type PageProps = {
   params: Promise<{
@@ -40,7 +41,7 @@ type ProductImage = {
   is_primary: boolean | null;
 };
 
-const SITE_URL = "https://vaishnavicollections.vercel.app";
+const SITE_URL = getSiteUrl();
 
 /* =========================================================
    CATEGORY
