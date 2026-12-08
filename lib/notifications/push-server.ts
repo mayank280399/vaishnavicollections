@@ -3,6 +3,7 @@ import "server-only";
 
 import webpush from "web-push";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { getSiteUrl } from "@/lib/site-url";
 
 type PushNotificationInput = {
   userId: string;
@@ -20,10 +21,10 @@ function configureVapid() {
 
   const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
   const privateKey = process.env.VAPID_PRIVATE_KEY;
-  const subject = process.env.VAPID_SUBJECT || "mailto:support@vaishnavicollections.com";
+  const subject = process.env.VAPID_SUBJECT;
 
-  if (!publicKey || !privateKey) {
-    throw new Error("Web Push VAPID configuration is missing.");
+  if (!publicKey || !privateKey || !subject) {
+    throw new Error("Web Push VAPID configuration is missing. Set NEXT_PUBLIC_VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, and VAPID_SUBJECT.");
   }
 
   webpush.setVapidDetails(subject, publicKey, privateKey);
@@ -34,16 +35,11 @@ function safeClickUrl(value?: string) {
   if (!value) return "/account";
 
   try {
-    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://vaishnavicollections.vercel.app";
-    const siteOrigin = new URL(siteUrl).origin;
+    const siteOrigin = new URL(getSiteUrl()).origin;
     const url = new URL(value, siteOrigin);
 
-    if (
-      url.origin !== siteOrigin &&
-      url.origin !== "https://vaishnavicollections.vercel.app"
-    ) {
-      return "/account";
-    }
+    // Accept only same-origin destinations. External links fall back to account.
+    if (url.origin !== siteOrigin) return "/account";
 
     return `${url.pathname}${url.search}${url.hash}`;
   } catch {

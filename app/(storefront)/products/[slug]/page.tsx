@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 
 import { createClient } from "@/lib/supabase/server";
+import { getSiteUrl } from "@/lib/site-url";
 import ProductGallery from "@/components/ProductGallery/ProductGallery";
 import ProductActions from "@/components/ProductActions/ProductActions";
 import type { StorefrontProduct } from "@/components/ProductCard/ProductCard";
@@ -68,6 +69,7 @@ export async function generateMetadata({
   params,
 }: PageProps) {
   const { slug } = await params;
+  const siteUrl = getSiteUrl();
 
   const supabase = await createClient();
 
@@ -166,7 +168,7 @@ export async function generateMetadata({
     description,
 
     alternates: {
-      canonical: `https://vaishnavicollections.vercel.app/products/${encodeURIComponent(product.slug)}`,
+      canonical: `${siteUrl}/products/${encodeURIComponent(product.slug)}`,
     },
 
     openGraph: {
@@ -695,7 +697,8 @@ async function ProductContent({
     product.stock_quantity > 0;
 
   const productName = product.product_title || product.name;
-  const productUrl = `https://vaishnavicollections.vercel.app/products/${encodeURIComponent(product.slug)}`;
+  const siteUrl = getSiteUrl();
+  const productUrl = `${siteUrl}/products/${encodeURIComponent(product.slug)}`;
   const productImages = images
     .map((image) => image.image_url)
     .filter((imageUrl) => Boolean(imageUrl));
@@ -704,14 +707,14 @@ async function ProductContent({
       "@type": "ListItem",
       position: 1,
       name: "Home",
-      item: "https://vaishnavicollections.vercel.app/",
+      item: `${siteUrl}/`,
     },
     ...(parentCategory
       ? [{
           "@type": "ListItem",
           position: 2,
           name: parentCategory.name,
-          item: `https://vaishnavicollections.vercel.app/collections/${encodeURIComponent(parentCategory.slug)}`,
+          item: `${siteUrl}/collections/${encodeURIComponent(parentCategory.slug)}`,
         }]
       : []),
     ...(category && category.id !== parentCategory?.id
@@ -719,7 +722,7 @@ async function ProductContent({
           "@type": "ListItem",
           position: parentCategory ? 3 : 2,
           name: category.name,
-          item: `https://vaishnavicollections.vercel.app/collections/${encodeURIComponent(parentCategory?.slug ?? category.slug)}${parentCategory ? `/${encodeURIComponent(category.slug)}` : ""}`,
+          item: `${siteUrl}/collections/${encodeURIComponent(parentCategory?.slug ?? category.slug)}${parentCategory ? `/${encodeURIComponent(category.slug)}` : ""}`,
         }]
       : []),
     {
@@ -759,16 +762,16 @@ async function ProductContent({
           itemCondition: "https://schema.org/NewCondition",
           seller: {
             "@type": "Organization",
-            "@id": "https://vaishnavicollections.vercel.app/#organization",
+            "@id": `${siteUrl}/#organization`,
             name: "Vaishnavi Collections",
           },
           hasMerchantReturnPolicy: {
-            "@id": "https://vaishnavicollections.vercel.app/#return-policy",
+            "@id": `${siteUrl}/#return-policy`,
           },
           shippingDetails: {
             "@type": "OfferShippingDetails",
             hasShippingService: {
-              "@id": "https://vaishnavicollections.vercel.app/#shipping-service",
+              "@id": `${siteUrl}/#shipping-service`,
             },
           },
         },
