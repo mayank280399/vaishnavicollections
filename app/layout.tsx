@@ -1,10 +1,13 @@
-﻿import type { Metadata, Viewport } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { ServiceWorkerRegistration } from "@/components/pwa/service-worker-registration";
 import { GA4Tracking } from "@/components/analytics/ga4-tracking";
+import { getSiteUrl } from "@/lib/site-url";
+
+const siteUrl = getSiteUrl();
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://vaishnavicollections.vercel.app/"),
+  metadataBase: new URL(siteUrl),
   verification: {
     google: "ojJXy2jaFiCgc0NSQh9Ky9hYFIjKZBHBVdXPf2YpPCI",
   },
@@ -56,27 +59,27 @@ const siteStructuredData = {
   "@graph": [
     {
       "@type": "Organization",
-      "@id": "https://vaishnavicollections.vercel.app/#organization",
+      "@id": `${siteUrl}/#organization`,
       name: "Vaishnavi Collections",
-      url: "https://vaishnavicollections.vercel.app/",
+      url: siteUrl,
       logo: {
         "@type": "ImageObject",
-        url: "https://vaishnavicollections.vercel.app/vc-round-logo.png",
+        url: `${siteUrl}/vc-round-logo.png`,
       },
       sameAs: [
         "https://www.instagram.com/vaishnavicollectionsofficial/",
       ],
       hasMerchantReturnPolicy: {
         "@type": "MerchantReturnPolicy",
-        "@id": "https://vaishnavicollections.vercel.app/#return-policy",
+        "@id": `${siteUrl}/#return-policy`,
         applicableCountry: "IN",
         returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
         merchantReturnDays: 3,
-        merchantReturnLink: "https://vaishnavicollections.vercel.app/refund-returns",
+        merchantReturnLink: `${siteUrl}/refund-returns`,
       },
       hasShippingService: {
         "@type": "ShippingService",
-        "@id": "https://vaishnavicollections.vercel.app/#shipping-service",
+        "@id": `${siteUrl}/#shipping-service`,
         name: "Standard Pan-India Shipping",
         description: "Shipping charges, if any, are shown at checkout or communicated before order confirmation. Orders are generally processed within 1–3 business days after payment confirmation; delivery after dispatch generally takes 3–7 business days depending on location and courier service.",
         fulfillmentType: "https://schema.org/FulfillmentTypeDelivery",
@@ -109,11 +112,11 @@ const siteStructuredData = {
     },
     {
       "@type": "WebSite",
-      "@id": "https://vaishnavicollections.vercel.app/#website",
-      url: "https://vaishnavicollections.vercel.app/",
+      "@id": `${siteUrl}/#website`,
+      url: siteUrl,
       name: "Vaishnavi Collections",
       publisher: {
-        "@id": "https://vaishnavicollections.vercel.app/#organization",
+        "@id": `${siteUrl}/#organization`,
       },
       inLanguage: "en-IN",
     },
