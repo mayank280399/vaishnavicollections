@@ -6,8 +6,7 @@
   align-items: center;
   overflow: hidden;
   padding: 2rem 0;
-  color: #ffffff;
-  background: #071A35;
+  background: #FFFFFF;
 }
 
 .viewport {
@@ -29,12 +28,12 @@
 
 .viewport::before {
   left: 0;
-  background: linear-gradient(90deg, #071A35, transparent);
+  background: linear-gradient(90deg, #FFFFFF, transparent);
 }
 
 .viewport::after {
   right: 0;
-  background: linear-gradient(270deg, #071A35, transparent);
+  background: linear-gradient(270deg, #FFFFFF, transparent);
 }
 
 .track {
@@ -49,7 +48,7 @@
   animation-name: marquee-scroll-reverse;
 }
 
-/* Each identical group follows the previous one with no reset or blank gap. */
+/* Matching groups are repeated back-to-back for a seamless marquee loop. */
 .marqueeGroup {
   display: flex;
   flex: 0 0 auto;
@@ -67,12 +66,12 @@
   display: inline-flex;
   flex: 0 0 auto;
   min-width: 0;
-  min-height: 82px;
+  min-height: 88px;
   align-items: center;
   justify-content: center;
-  gap: clamp(16px, 1.8vw, 26px);
-  padding: 0 clamp(1.5rem, 3vw, 3.25rem);
-  color: #ffffff;
+  gap: clamp(22px, 2.4vw, 36px);
+  padding: 0 clamp(1.75rem, 3.4vw, 3.75rem);
+  color: #071A35;
   text-decoration: none;
   white-space: nowrap;
   outline-offset: -5px;
@@ -81,32 +80,19 @@
 .logo {
   display: block;
   width: auto;
-  max-width: clamp(145px, 13vw, 195px);
-  height: clamp(46px, 4.2vw, 58px);
+  max-width: clamp(155px, 14vw, 205px);
+  height: clamp(48px, 4.5vw, 62px);
   object-fit: contain;
   opacity: 1;
 }
 
-.suffixLabel {
-  display: flex;
+.suffixGraphic {
+  display: block;
   flex: 0 0 auto;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  min-width: 88px;
-  font-size: clamp(1.2rem, 1.65vw, 1.55rem);
-  font-weight: 800;
-  line-height: 1.02;
-  letter-spacing: -0.035em;
-  white-space: nowrap;
-}
-
-.suffixLead {
-  color: #D4AF37;
-}
-
-.suffixEmphasis {
-  color: #ffffff;
+  width: auto;
+  max-width: clamp(125px, 11vw, 165px);
+  height: clamp(48px, 4.5vw, 62px);
+  object-fit: contain;
 }
 
 .unavailable {
@@ -126,8 +112,8 @@
 
 @media (max-width: 640px) {
   .section {
-    min-height: 126px;
-    padding: 1.5rem 0;
+    min-height: 124px;
+    padding: 1.4rem 0;
   }
 
   .marqueeGroup {
@@ -135,19 +121,19 @@
   }
 
   .logoItem {
-    min-height: 66px;
-    gap: 12px;
-    padding: 0 1.1rem;
+    min-height: 70px;
+    gap: 16px;
+    padding: 0 1.2rem;
   }
 
   .logo {
-    max-width: 118px;
-    height: 38px;
+    max-width: 125px;
+    height: 40px;
   }
 
-  .suffixLabel {
-    min-width: 70px;
-    font-size: 1.05rem;
+  .suffixGraphic {
+    max-width: 105px;
+    height: 40px;
   }
 }
 
