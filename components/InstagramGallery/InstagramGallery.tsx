@@ -53,6 +53,7 @@ export default async function InstagramGallery() {
       title="Connect with Vaishnavi Collections"
       eyebrow="Follow our journey"
       items={activeLinks}
+      suffixLabel="as seen on"
       reverse
       variant="dark"
       duration={34}

@@ -1,16 +1,10 @@
 "use client";
 
-import type { ComponentType, CSSProperties } from "react";
-import {
-  FaAmazon,
-  FaFacebookF,
-  FaGoogle,
-  FaInstagram,
-  FaYoutube,
-} from "react-icons/fa";
+import Image from "next/image";
+import type { CSSProperties } from "react";
 import styles from "./LogoCloud.module.css";
 
-type LogoIcon =
+export type LogoIcon =
   | "amazon"
   | "flipkart"
   | "meesho"
@@ -31,35 +25,17 @@ type LogoCloudProps = {
   title: string;
   eyebrow?: string;
   items: LogoMarqueeItem[];
+  suffixLabel: string;
   reverse?: boolean;
   variant?: "light" | "dark";
   duration?: number;
-};
-
-type LogoComponent = ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
-
-function FlipkartWordmark({ className }: { className?: string }) {
-  return <span className={`${className ?? ""} font-extrabold italic tracking-tight text-[#2874f0]`}>Flipkart</span>;
-}
-
-function MeeshoWordmark({ className }: { className?: string }) {
-  return <span className={`${className ?? ""} font-extrabold tracking-tight text-[#9f2089]`}>meesho</span>;
-}
-
-const icons: Record<LogoIcon, LogoComponent> = {
-  amazon: FaAmazon,
-  flipkart: FlipkartWordmark,
-  meesho: MeeshoWordmark,
-  instagram: FaInstagram,
-  facebook: FaFacebookF,
-  youtube: FaYoutube,
-  google: FaGoogle,
 };
 
 export default function LogoCloud({
   title,
   eyebrow,
   items,
+  suffixLabel,
   reverse = false,
   variant = "light",
   duration = 32,
@@ -84,14 +60,19 @@ export default function LogoCloud({
           style={{ "--marquee-duration": `${duration}s` } as CSSProperties}
         >
           {duplicatedItems.map((item, index) => {
-            const Icon = icons[item.icon];
             const duplicate = index >= items.length;
             const content = (
               <>
-                <Icon className={styles.logo} aria-hidden="true" />
-                <span className={styles.hoverLabel}>
-                  {item.href ? item.action || `Visit ${item.name}` : item.status === "coming-soon" ? "Coming Soon" : item.name}
-                </span>
+                <Image
+                  src={`/platform-logos/${item.icon}.png`}
+                  alt={item.name}
+                  width={150}
+                  height={64}
+                  sizes="150px"
+                  className={styles.logo}
+                  draggable={false}
+                />
+                <span className={styles.suffixLabel}>{suffixLabel}</span>
               </>
             );
 

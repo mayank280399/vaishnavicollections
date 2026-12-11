@@ -27,6 +27,7 @@ export default function MarketplaceMarquee() {
       title="Shop Vaishnavi Collections"
       eyebrow="Also shop on"
       items={marketplaceItems}
+      suffixLabel="also shop on"
       variant="light"
       duration={30}
     />
