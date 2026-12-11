@@ -77,6 +77,15 @@
   animation-name: marquee-scroll-reverse;
 }
 
+/* Two identical full-width groups keep the next set in view as the first exits. */
+.marqueeGroup {
+  display: flex;
+  flex: 0 0 auto;
+  min-width: 100vw;
+  align-items: center;
+  justify-content: space-around;
+}
+
 /* Keep the marquee still while a visitor hovers or tabs to a link. */
 .viewport:hover .track,
 .viewport:focus-within .track {
