@@ -51,11 +51,16 @@ const navLinks = [
         href: "/products?category=Decor",
       },
       {
+        label: "Hair Accessories",
+        href: "/collections/hair-accessories",
+      },
+      {
         label: "Made to Order",
         href: "/handmade",
       },
     ],
   },
+  { label: "Wholesale", href: "/handmade#custom-orders" },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
 ];
