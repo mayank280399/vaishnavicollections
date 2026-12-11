@@ -40,7 +40,9 @@ export default function LogoCloud({
 }: LogoCloudProps) {
   if (!items.length) return null;
 
-  const labelParts = suffixLabel.split(" ");
+  const suffixImage = suffixLabel.toLowerCase().includes("seen")
+    ? "/platform-logos/as-seen-on.png"
+    : "/platform-logos/also-shop-on.png";
   const renderGroup = (duplicate: boolean) => (
     <div className={styles.marqueeGroup} aria-hidden={duplicate || undefined}>
       {items.map((item) => {
@@ -55,10 +57,16 @@ export default function LogoCloud({
               className={styles.logo}
               draggable={false}
             />
-            <span className={styles.suffixLabel} aria-hidden="true">
-              <span className={styles.suffixLead}>{labelParts[0]}</span>
-              <span className={styles.suffixEmphasis}>{labelParts.slice(1).join(" ")}</span>
-            </span>
+            <Image
+              src={suffixImage}
+              alt=""
+              aria-hidden="true"
+              width={150}
+              height={70}
+              sizes="150px"
+              className={styles.suffixGraphic}
+              draggable={false}
+            />
           </>
         );
 
