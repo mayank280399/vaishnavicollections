@@ -1,6 +1,6 @@
 "use client";
 
-import type { CSSProperties } from "react";
+import type { ComponentType, CSSProperties } from "react";
 import {
   FaAmazon,
   FaFacebookF,
@@ -8,8 +8,6 @@ import {
   FaInstagram,
   FaYoutube,
 } from "react-icons/fa";
-import { SiFlipkart, SiMeesho } from "react-icons/si";
-import type { IconType } from "react-icons";
 import styles from "./LogoCloud.module.css";
 
 type LogoIcon =
@@ -38,10 +36,20 @@ type LogoCloudProps = {
   duration?: number;
 };
 
-const icons: Record<LogoIcon, IconType> = {
+type LogoComponent = ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
+
+function FlipkartWordmark({ className }: { className?: string }) {
+  return <span className={`${className ?? ""} font-extrabold italic tracking-tight text-[#2874f0]`}>Flipkart</span>;
+}
+
+function MeeshoWordmark({ className }: { className?: string }) {
+  return <span className={`${className ?? ""} font-extrabold tracking-tight text-[#9f2089]`}>meesho</span>;
+}
+
+const icons: Record<LogoIcon, LogoComponent> = {
   amazon: FaAmazon,
-  flipkart: SiFlipkart,
-  meesho: SiMeesho,
+  flipkart: FlipkartWordmark,
+  meesho: MeeshoWordmark,
   instagram: FaInstagram,
   facebook: FaFacebookF,
   youtube: FaYoutube,
