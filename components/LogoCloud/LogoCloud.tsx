@@ -33,15 +33,14 @@ type LogoCloudProps = {
 
 export default function LogoCloud({
   title,
-  eyebrow,
   items,
   suffixLabel,
   reverse = false,
-  variant = "light",
   duration = 32,
 }: LogoCloudProps) {
   if (!items.length) return null;
 
+  const labelParts = suffixLabel.split(" ");
   const renderGroup = (duplicate: boolean) => (
     <div className={styles.marqueeGroup} aria-hidden={duplicate || undefined}>
       {items.map((item) => {
@@ -56,7 +55,10 @@ export default function LogoCloud({
               className={styles.logo}
               draggable={false}
             />
-            <span className={styles.suffixLabel}>{suffixLabel}</span>
+            <span className={styles.suffixLabel} aria-hidden="true">
+              <span className={styles.suffixLead}>{labelParts[0]}</span>
+              <span className={styles.suffixEmphasis}>{labelParts.slice(1).join(" ")}</span>
+            </span>
           </>
         );
 
@@ -89,15 +91,7 @@ export default function LogoCloud({
   );
 
   return (
-    <section
-      aria-label={title}
-      className={`${styles.section} ${variant === "dark" ? styles.dark : styles.light}`}
-    >
-      <div className={styles.heading}>
-        {eyebrow ? <p className={styles.eyebrow}>{eyebrow}</p> : null}
-        <h2 className={styles.title}>{title}</h2>
-      </div>
-
+    <section aria-label={title} className={styles.section}>
       <div className={styles.viewport}>
         <div
           className={`${styles.track} ${reverse ? styles.reverse : ""}`}
