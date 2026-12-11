@@ -1,56 +1,118 @@
 "use client";
-import { useRef } from "react";
-import { motion, useAnimationFrame } from "framer-motion";
-import { useInView } from "react-intersection-observer";
-import { brands } from "@/lib/data";
+
+import type { CSSProperties } from "react";
+import {
+  FaAmazon,
+  FaFacebookF,
+  FaGoogle,
+  FaInstagram,
+  FaYoutube,
+} from "react-icons/fa";
+import { SiFlipkart, SiMeesho } from "react-icons/si";
+import type { IconType } from "react-icons";
 import styles from "./LogoCloud.module.css";
 
-function MarqueeRow({ items, reverse }: { items: { name: string; logo: string }[]; reverse?: boolean }) {
-  const x = useRef(0);
+type LogoIcon =
+  | "amazon"
+  | "flipkart"
+  | "meesho"
+  | "instagram"
+  | "facebook"
+  | "youtube"
+  | "google";
+
+export type LogoMarqueeItem = {
+  name: string;
+  icon: LogoIcon;
+  href?: string | null;
+  action?: string;
+  status?: "active" | "coming-soon";
+};
+
+type LogoCloudProps = {
+  title: string;
+  eyebrow?: string;
+  items: LogoMarqueeItem[];
+  reverse?: boolean;
+  variant?: "light" | "dark";
+  duration?: number;
+};
+
+const icons: Record<LogoIcon, IconType> = {
+  amazon: FaAmazon,
+  flipkart: SiFlipkart,
+  meesho: SiMeesho,
+  instagram: FaInstagram,
+  facebook: FaFacebookF,
+  youtube: FaYoutube,
+  google: FaGoogle,
+};
+
+export default function LogoCloud({
+  title,
+  eyebrow,
+  items,
+  reverse = false,
+  variant = "light",
+  duration = 32,
+}: LogoCloudProps) {
+  if (!items.length) return null;
+
+  const duplicatedItems = [...items, ...items];
 
   return (
-    <div className={styles.rowMask}>
-      <motion.div
-        className={styles.row}
-        animate={{ x: reverse ? ["-50%", "0%"] : ["0%", "-50%"] }}
-        transition={{ duration: 30, ease: "linear", repeat: Infinity }}
-      >
-        {[...items, ...items].map((brand, i) => (
-          <div key={`${brand.name}-${i}`} className={styles.item}>
-            <img src={brand.logo} alt={brand.name} className={styles.logoImg} />
-          </div>
-        ))}
-      </motion.div>
-    </div>
-  );
-}
-
-export default function LogoCloud() {
-  const { ref, inView } = useInView({ triggerOnce: true, threshold: 0.1 });
-
-  return (
-    <section className={`section-sm ${styles.section}`} ref={ref}>
-      <div className="container">
-        <motion.div
-          className={styles.intro}
-          initial={{ opacity: 0, y: 16 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
-        >
-          <p className={styles.label}>As Featured In</p>
-        </motion.div>
+    <section
+      aria-label={title}
+      className={`${styles.section} ${variant === "dark" ? styles.dark : styles.light}`}
+    >
+      <div className={styles.heading}>
+        {eyebrow ? <p className={styles.eyebrow}>{eyebrow}</p> : null}
+        <h2 className={styles.title}>{title}</h2>
       </div>
 
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={inView ? { opacity: 1 } : {}}
-        transition={{ duration: 0.8, delay: 0.2 }}
-      >
-        <MarqueeRow items={brands} />
-        <div style={{ marginTop: 12 }}>
-          <MarqueeRow items={[...brands].reverse()} reverse />
+      <div className={styles.viewport}>
+        <div
+          className={`${styles.track} ${reverse ? styles.reverse : ""}`}
+          style={{ "--marquee-duration": `${duration}s` } as CSSProperties}
+        >
+          {duplicatedItems.map((item, index) => {
+            const Icon = icons[item.icon];
+            const duplicate = index >= items.length;
+            const content = (
+              <>
+                <Icon className={styles.logo} aria-hidden="true" />
+                <span className={styles.hoverLabel}>
+                  {item.href ? item.action || `Visit ${item.name}` : item.status === "coming-soon" ? "Coming Soon" : item.name}
+                </span>
+              </>
+            );
+
+            return item.href ? (
+              <a
+                key={`${item.name}-${index}`}
+                className={styles.logoItem}
+                href={item.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${item.action || `Visit ${item.name}`} (opens in a new tab)`}
+                tabIndex={duplicate ? -1 : 0}
+                aria-hidden={duplicate}
+              >
+                {content}
+              </a>
+            ) : (
+              <span
+                key={`${item.name}-${index}`}
+                className={`${styles.logoItem} ${styles.unavailable}`}
+                aria-label={`${item.name}: Coming soon`}
+                aria-hidden={duplicate}
+              >
+                {content}
+              </span>
+            );
+          })}
         </div>
-      </motion.div>
+      </div>
     </section>
   );
 }
