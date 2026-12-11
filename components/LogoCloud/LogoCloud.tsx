@@ -33,7 +33,51 @@ export default function LogoCloud({
 }: LogoCloudProps) {
   if (!items.length) return null;
 
-  const duplicatedItems = [...items, ...items];
+  const renderGroup = (duplicate: boolean) => (
+    <div className={styles.marqueeGroup} aria-hidden={duplicate || undefined}>
+      {items.map((item) => {
+        const content = (
+          <>
+            <Image
+              src={`/platform-logos/${item.icon}.png`}
+              alt={duplicate ? "" : item.name}
+              width={150}
+              height={64}
+              sizes="150px"
+              className={styles.logo}
+              draggable={false}
+            />
+            <span className={styles.suffixLabel}>{suffixLabel}</span>
+          </>
+        );
+
+        if (item.href && !duplicate) {
+          return (
+            <a
+              key={item.name}
+              className={styles.logoItem}
+              href={item.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${item.action || `Visit ${item.name}`} (opens in a new tab)`}
+            >
+              {content}
+            </a>
+          );
+        }
+
+        return (
+          <span
+            key={item.name}
+            className={`${styles.logoItem} ${!item.href ? styles.unavailable : ""}`}
+            aria-label={duplicate ? undefined : `${item.name}: Coming soon`}
+          >
+            {content}
+          </span>
+        );
+      })}
+    </div>
+  );
 
   return (
     <section
