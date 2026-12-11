@@ -20,25 +20,27 @@ export default async function InstagramGallery() {
     {
       name: "Instagram",
       icon: "instagram",
-      href: safeExternalUrl(settings?.instagram_url),
+      href: settings?.instagram_enabled ? safeExternalUrl(settings?.instagram_url) : null,
       action: "Follow on Instagram",
     },
     {
       name: "Facebook",
       icon: "facebook",
-      href: safeExternalUrl(settings?.facebook_url),
+      href: settings?.facebook_enabled ? safeExternalUrl(settings?.facebook_url) : null,
       action: "Follow on Facebook",
     },
     {
       name: "YouTube",
       icon: "youtube",
-      href: safeExternalUrl(settings?.youtube_url),
+      href: settings?.youtube_enabled ? safeExternalUrl(settings?.youtube_url) : null,
       action: "Watch on YouTube",
     },
     {
       name: "Google Business",
       icon: "google",
-      href: safeExternalUrl(settings?.google_business_url) || safeExternalUrl(settings?.google_review_url),
+      href: settings?.google_review_enabled
+        ? safeExternalUrl(settings?.google_review_url) || safeExternalUrl(settings?.google_business_url)
+        : null,
       action: "View Google Business Profile",
     },
   ];
