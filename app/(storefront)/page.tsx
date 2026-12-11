@@ -34,7 +34,7 @@ export default function Home() {
       <VCRewardsHomeBanner />
       <Testimonials />
       <MarketplaceMarquee />
-      <InstagramGallery />
+      {/* <InstagramGallery /> */}
       <CallToAction />
     </main>
   );

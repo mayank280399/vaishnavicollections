@@ -3,7 +3,7 @@ import LogoCloud, { type LogoMarqueeItem } from "@/components/LogoCloud/LogoClou
 const marketplaceItems: LogoMarqueeItem[] = [
   {
     name: "Amazon",
-    icon: "amazon",
+    icon: "/brands/amazon.png",
     // Replace this search URL with the direct Vaishnavi Collections Amazon storefront URL when available.
     href: "https://www.amazon.in/s?k=Vaishnavi+Collections",
     action: "Find our products on Amazon",
@@ -11,12 +11,12 @@ const marketplaceItems: LogoMarqueeItem[] = [
   },
   {
     name: "Flipkart",
-    icon: "flipkart",
+    icon: "/brands/amazon.png",
     status: "coming-soon",
   },
   {
     name: "Meesho",
-    icon: "meesho",
+     icon: "/brands/amazon.png",
     status: "coming-soon",
   },
 ];

@@ -4,18 +4,9 @@ import Image from "next/image";
 import type { CSSProperties } from "react";
 import styles from "./LogoCloud.module.css";
 
-export type LogoIcon =
-  | "amazon"
-  | "flipkart"
-  | "meesho"
-  | "instagram"
-  | "facebook"
-  | "youtube"
-  | "google";
-
 export type LogoMarqueeItem = {
   name: string;
-  icon: LogoIcon;
+  icon: string;
   href?: string | null;
   action?: string;
   status?: "active" | "coming-soon";
@@ -64,7 +55,7 @@ export default function LogoCloud({
             const content = (
               <>
                 <Image
-                  src={`/platform-logos/${item.icon}.png`}
+                  src={item.icon}
                   alt={item.name}
                   width={150}
                   height={64}
