@@ -28,7 +28,7 @@ export default function MarketplaceMarquee() {
       eyebrow="Also shop on"
       items={marketplaceItems}
       suffixLabel="also shop on"
-      variant="dark"
+      variant="light"
       duration={10}
     />
   );
