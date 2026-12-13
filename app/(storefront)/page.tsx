@@ -10,7 +10,7 @@ import DeliveryReachMap, { type DeliveryLocation } from "@/components/DeliveryRe
 import { createPublicClient } from "@/lib/supabase/public-server";
 import type { Metadata } from "next";
 
-export const revalidate = 3600;
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Vaishnavi Collections | Shop Online & Wholesale Hair Accessories",
