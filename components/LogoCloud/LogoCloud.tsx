@@ -1,56 +1,107 @@
 "use client";
-import { useRef } from "react";
-import { motion, useAnimationFrame } from "framer-motion";
-import { useInView } from "react-intersection-observer";
-import { brands } from "@/lib/data";
+
+import Image from "next/image";
+import type { CSSProperties } from "react";
 import styles from "./LogoCloud.module.css";
 
-function MarqueeRow({ items, reverse }: { items: { name: string; logo: string }[]; reverse?: boolean }) {
-  const x = useRef(0);
 
-  return (
-    <div className={styles.rowMask}>
-      <motion.div
-        className={styles.row}
-        animate={{ x: reverse ? ["-50%", "0%"] : ["0%", "-50%"] }}
-        transition={{ duration: 30, ease: "linear", repeat: Infinity }}
-      >
-        {[...items, ...items].map((brand, i) => (
-          <div key={`${brand.name}-${i}`} className={styles.item}>
-            <img src={brand.logo} alt={brand.name} className={styles.logoImg} />
-          </div>
-        ))}
-      </motion.div>
+
+export type LogoMarqueeItem = {
+  name: string;
+  icon: string;
+  href?: string | null;
+  action?: string;
+  status?: "active" | "coming-soon";
+};
+
+type LogoCloudProps = {
+  title: string;
+  eyebrow?: string;
+  items: LogoMarqueeItem[];
+  suffixLabel: string;
+  reverse?: boolean;
+  variant?: "light" | "dark";
+  duration?: number;
+};
+
+export default function LogoCloud({
+  title,
+  items,
+  suffixLabel,
+  reverse = false,
+  duration = 32,
+  variant = "light",
+}: LogoCloudProps) {
+  if (!items.length) return null;
+  const suffixImage = suffixLabel.toLowerCase() == "as seen on" ? "/brands/as-seen-on.png" : "/brands/also-shop-on.png";
+  const renderGroup = (duplicate: boolean) => (
+    <div className={styles.marqueeGroup} aria-hidden={duplicate || undefined}>
+      {items.map((item) => {
+
+        const content = (
+          <>
+            <Image
+              src={item.icon}
+              alt={duplicate ? "" : item.name}
+              width={150}
+              height={64}
+              sizes="150px"
+              className={styles.logo}
+              draggable={false}
+            />
+            <Image
+              src={suffixImage}
+              alt=""
+              aria-hidden="true"
+              width={150}
+              height={70}
+              sizes="150px"
+              className={styles.suffixGraphic}
+              draggable={false}
+            />
+          </>
+        );
+
+        if (item.href) {
+          return (
+            <a
+              key={item.name}
+              className={styles.logoItem}
+              href={item.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${item.action || `Visit ${item.name}`} (opens in a new tab)`}
+            >
+              {content}
+            </a>
+          );
+        }
+
+        return (
+          <span
+            key={item.name}
+            className={`${styles.logoItem} ${!item.href ? styles.unavailable : ""}`}
+            aria-label={duplicate ? undefined : `${item.name}: Coming soon`}
+          >
+            {content}
+          </span>
+        );
+      })}
     </div>
   );
-}
-
-export default function LogoCloud() {
-  const { ref, inView } = useInView({ triggerOnce: true, threshold: 0.1 });
 
   return (
-    <section className={`section-sm ${styles.section}`} ref={ref}>
-      <div className="container">
-        <motion.div
-          className={styles.intro}
-          initial={{ opacity: 0, y: 16 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
+    <section aria-label={title} className={`${styles.section} ${  variant === "dark" ? styles.dark : "" }`}>
+      <div className={styles.viewport}>
+        <div
+          className={`${styles.track} ${reverse ? styles.reverse : ""}`}
+          style={{ "--marquee-duration": `${duration}s` } as CSSProperties}
         >
-          <p className={styles.label}>As Featured In</p>
-        </motion.div>
-      </div>
-
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={inView ? { opacity: 1 } : {}}
-        transition={{ duration: 0.8, delay: 0.2 }}
-      >
-        <MarqueeRow items={brands} />
-        <div style={{ marginTop: 12 }}>
-          <MarqueeRow items={[...brands].reverse()} reverse />
+          {renderGroup(false)}
+          {renderGroup(true)}
+          {renderGroup(true)}
         </div>
-      </motion.div>
+      </div>
     </section>
   );
 }
