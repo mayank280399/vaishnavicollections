@@ -2,7 +2,6 @@ import Link from "next/link";
 import {
   ArrowUpRight,
   Boxes,
-  MessageCircle,
   PackageSearch,
   Scissors,
   ShoppingBag,
