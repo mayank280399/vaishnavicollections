@@ -11,12 +11,12 @@ const marketplaceItems: LogoMarqueeItem[] = [
   },
   {
     name: "Flipkart",
-    icon: "/brands/amazon.png",
+    icon: "/brands/flipkart.png",
     status: "coming-soon",
   },
   {
     name: "Meesho",
-     icon: "/brands/amazon.png",
+     icon: "/brands/meesho.png",
     status: "coming-soon",
   },
 ];
@@ -28,8 +28,8 @@ export default function MarketplaceMarquee() {
       eyebrow="Also shop on"
       items={marketplaceItems}
       suffixLabel="also shop on"
-      variant="light"
-      duration={30}
+      variant="dark"
+      duration={10}
     />
   );
 }

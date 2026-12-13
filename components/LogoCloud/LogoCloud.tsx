@@ -4,6 +4,8 @@ import Image from "next/image";
 import type { CSSProperties } from "react";
 import styles from "./LogoCloud.module.css";
 
+
+
 export type LogoMarqueeItem = {
   name: string;
   icon: string;
@@ -28,19 +30,18 @@ export default function LogoCloud({
   suffixLabel,
   reverse = false,
   duration = 32,
+  variant = "light",
 }: LogoCloudProps) {
   if (!items.length) return null;
-
-  const suffixImage = suffixLabel.toLowerCase().includes("seen")
-    ? "/platform-logos/as-seen-on.png"
-    : "/platform-logos/also-shop-on.png";
+  const suffixImage = suffixLabel.toLowerCase() == "as seen on" ? "/brands/as-seen-on.png" : "/brands/also-shop-on.png";
   const renderGroup = (duplicate: boolean) => (
     <div className={styles.marqueeGroup} aria-hidden={duplicate || undefined}>
       {items.map((item) => {
+
         const content = (
           <>
             <Image
-              src={`/platform-logos/${item.icon}.png`}
+              src={item.icon}
               alt={duplicate ? "" : item.name}
               width={150}
               height={64}
@@ -61,7 +62,7 @@ export default function LogoCloud({
           </>
         );
 
-        if (item.href && !duplicate) {
+        if (item.href) {
           return (
             <a
               key={item.name}
@@ -90,53 +91,15 @@ export default function LogoCloud({
   );
 
   return (
-    <section aria-label={title} className={styles.section}>
+    <section aria-label={title} className={`${styles.section} ${  variant === "dark" ? styles.dark : "" }`}>
       <div className={styles.viewport}>
         <div
           className={`${styles.track} ${reverse ? styles.reverse : ""}`}
           style={{ "--marquee-duration": `${duration}s` } as CSSProperties}
         >
-          {duplicatedItems.map((item, index) => {
-            const duplicate = index >= items.length;
-            const content = (
-              <>
-                <Image
-                  src={item.icon}
-                  alt={item.name}
-                  width={150}
-                  height={64}
-                  sizes="150px"
-                  className={styles.logo}
-                  draggable={false}
-                />
-                <span className={styles.suffixLabel}>{suffixLabel}</span>
-              </>
-            );
-
-            return item.href ? (
-              <a
-                key={`${item.name}-${index}`}
-                className={styles.logoItem}
-                href={item.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`${item.action || `Visit ${item.name}`} (opens in a new tab)`}
-                tabIndex={duplicate ? -1 : 0}
-                aria-hidden={duplicate}
-              >
-                {content}
-              </a>
-            ) : (
-              <span
-                key={`${item.name}-${index}`}
-                className={`${styles.logoItem} ${styles.unavailable}`}
-                aria-label={`${item.name}: Coming soon`}
-                aria-hidden={duplicate}
-              >
-                {content}
-              </span>
-            );
-          })}
+          {renderGroup(false)}
+          {renderGroup(true)}
+          {renderGroup(true)}
         </div>
       </div>
     </section>

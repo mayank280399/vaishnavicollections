@@ -19,25 +19,25 @@ export default async function InstagramGallery() {
   const candidates: LogoMarqueeItem[] = [
     {
       name: "Instagram",
-      icon: "instagram",
+      icon: "/brands/Instagram.png",
       href: settings?.instagram_enabled ? safeExternalUrl(settings?.instagram_url) : null,
       action: "Follow on Instagram",
     },
     {
       name: "Facebook",
-      icon: "facebook",
+      icon: "/brands/fb.png",
       href: settings?.facebook_enabled ? safeExternalUrl(settings?.facebook_url) : null,
       action: "Follow on Facebook",
     },
     {
       name: "YouTube",
-      icon: "youtube",
+      icon: "/brands/youtube.png",
       href: settings?.youtube_enabled ? safeExternalUrl(settings?.youtube_url) : null,
       action: "Watch on YouTube",
     },
     {
       name: "Google Business",
-      icon: "google",
+      icon: "/brands/google-business.png",
       href: settings?.google_review_enabled
         ? safeExternalUrl(settings?.google_review_url) || safeExternalUrl(settings?.google_business_url)
         : null,

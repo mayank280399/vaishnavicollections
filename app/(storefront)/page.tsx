@@ -25,17 +25,15 @@ export default function Home() {
   return (
     <main className="overflow-hidden bg-[#fbfaf7]">
       <HeroBanner />
+      <InstagramGallery />
       <FeaturedCategories />
       <WholesaleManufacturingBanner />
-      <CustomOrderBanner />
       <FeaturedProducts />
       <ShopByNeed />
       <WhyChooseUs />
       <VCRewardsHomeBanner />
       <Testimonials />
       <MarketplaceMarquee />
-      {/* <InstagramGallery /> */}
-      <CallToAction />
     </main>
   );
 }
