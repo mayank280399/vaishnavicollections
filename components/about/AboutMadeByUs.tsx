@@ -10,7 +10,6 @@ export default function AboutMadeByUs() {
       <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
         <div className="relative overflow-hidden rounded-[2rem] bg-[#0B1F3A] p-8 sm:p-12">
           <div className="absolute -right-16 -top-16 h-48 w-48 rounded-full border border-[#C9A227]/20" />
-
           <div className="absolute -bottom-20 -left-12 h-48 w-48 rounded-full border border-[#C9A227]/10" />
 
           <div className="relative">
@@ -27,14 +26,10 @@ export default function AboutMadeByUs() {
             </h2>
 
             <div className="mt-10 flex gap-4 border-t border-white/10 pt-7">
-              <Sparkles
-                size={19}
-                className="mt-1 shrink-0 text-[#C9A227]"
-              />
-
+              <Sparkles size={19} className="mt-1 shrink-0 text-[#C9A227]" />
               <p className="text-sm leading-7 text-white/60">
-                Selected custom orders prepared with time, care and attention
-                to what the customer actually wants.
+                Handmade details, selected designs and made-to-order work —
+                prepared with time, care and attention.
               </p>
             </div>
           </div>
@@ -42,32 +37,30 @@ export default function AboutMadeByUs() {
 
         <div>
           <p className="text-base leading-8 text-[#0B1F3A]/65 sm:text-lg">
-            Our journey isn't only about buying and selling products.
+            Our journey isn't only about buying and selling products. Some of
+            the things in our collection are made by us, one piece at a time.
           </p>
 
           <p className="mt-6 text-base leading-8 text-[#0B1F3A]/65 sm:text-lg">
-            Some of our products are created by us ourselves.
-          </p>
-
-          <p className="mt-6 text-base leading-8 text-[#0B1F3A]/65 sm:text-lg">
-            After the shop closes, or whenever there are no customers in the
-            store, we work on selected custom orders, including{" "}
+            We make handmade hair accessories, including{" "}
             <strong className="text-[#0B1F3A]">
-              cushion covers, Laddu Gopal dresses and pagdis.
+              satin and organza scrunchies, bows and hair clips.
+            </strong>{" "}
+            We also take selected made-to-order requirements for{" "}
+            <strong className="text-[#0B1F3A]">
+              Laddu Gopal poshak and shringar, and selected covers.
             </strong>
           </p>
 
           <div className="mt-9 grid gap-3 sm:grid-cols-3">
-            {["Cushion Covers", "Laddu Gopal Dresses", "Pagdis"].map(
-              (item) => (
-                <div
-                  key={item}
-                  className="rounded-2xl border border-[#0B1F3A]/10 bg-[#F8F6F1] px-4 py-4 text-sm font-medium text-[#0B1F3A]"
-                >
-                  {item}
-                </div>
-              )
-            )}
+            {["Scrunchies & Bows", "Hair Clips", "Made-to-Order"].map((item) => (
+              <div
+                key={item}
+                className="rounded-2xl border border-[#0B1F3A]/10 bg-[#F8F6F1] px-4 py-4 text-sm font-medium text-[#0B1F3A]"
+              >
+                {item}
+              </div>
+            ))}
           </div>
 
           <div className="mt-9 flex gap-4 rounded-2xl bg-[#F8F6F1] p-5">
@@ -75,7 +68,6 @@ export default function AboutMadeByUs() {
               size={21}
               className="mt-1 shrink-0 text-[#C9A227]"
             />
-
             <p className="text-sm leading-7 text-[#0B1F3A]/65">
               It takes extra time and effort, but we enjoy creating something
               according to what a customer actually wants. For us, that's one
