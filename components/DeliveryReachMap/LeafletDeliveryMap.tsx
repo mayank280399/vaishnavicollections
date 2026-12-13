@@ -30,11 +30,10 @@ function FitDeliveryBounds({ locations }: { locations: DeliveryLocation[] }) {
     [locations],
   );
 
-  useMemo(() => {
+  useEffect(() => {
     if (bounds.isValid()) {
       map.fitBounds(bounds, { padding: [34, 34], maxZoom: 6, animate: false });
     }
-    return bounds;
   }, [bounds, map]);
 
   return null;
