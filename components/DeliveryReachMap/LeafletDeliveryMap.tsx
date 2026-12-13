@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import {
   CircleMarker,
   MapContainer,
@@ -11,6 +11,7 @@ import {
   useMap,
 } from "react-leaflet";
 import L from "leaflet";
+import "./leaflet-map.css";
 import { Check, MapPin, PackageCheck, Truck } from "lucide-react";
 import type { DeliveryLocation } from "./types";
 
@@ -38,22 +39,6 @@ function FitDeliveryBounds({ locations }: { locations: DeliveryLocation[] }) {
 
   return null;
 }
-
-function createPinIcon(kind: "origin" | "destination") {
-  const isOrigin = kind === "origin";
-  return L.divIcon({
-    className: "vc-delivery-pin-wrap",
-    html: isOrigin
-      ? '<span class="vc-delivery-pin vc-delivery-pin-origin"><span>VC</span></span>'
-      : '<span class="vc-delivery-pin vc-delivery-pin-destination"><span></span></span>',
-    iconSize: isOrigin ? [34, 42] : [24, 32],
-    iconAnchor: isOrigin ? [17, 40] : [12, 30],
-    popupAnchor: [0, -30],
-  });
-}
-
-const originIcon = createPinIcon("origin");
-const destinationIcon = createPinIcon("destination");
 
 export default function LeafletDeliveryMap({ locations }: { locations: DeliveryLocation[] }) {
   const validLocations = locations.filter(
