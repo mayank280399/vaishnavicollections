@@ -29,9 +29,7 @@ export default function Home() {
       <FeaturedCategories />
       <WholesaleManufacturingBanner />
       <FeaturedProducts />
-      <ShopByNeed />
       <WhyChooseUs />
-      <VCRewardsHomeBanner />
       <Testimonials />
       <MarketplaceMarquee />
     </main>

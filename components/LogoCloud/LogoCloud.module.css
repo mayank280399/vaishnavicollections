@@ -2,11 +2,11 @@
 .section {
   position: relative;
   width: 100%;
-  min-height: 156px;
+  min-height: 28px;
   display: flex;
   align-items: center;
   overflow: hidden;
-  padding: 2rem 0;
+  padding: 16px 0;
   background: #FFFFFF;
 }
 
@@ -132,8 +132,8 @@
 
 @media (max-width: 640px) {
   .section {
-    min-height: 124px;
-    padding: 1.4rem 0;
+   padding: 5px 0;
+    min-height: 50px;
   }
 
   .marqueeGroup {
