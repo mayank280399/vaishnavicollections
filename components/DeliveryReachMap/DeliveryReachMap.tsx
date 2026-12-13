@@ -10,158 +10,137 @@ export type DeliveryLocation = {
   longitude: number;
 };
 
+const INDIA_OUTLINE = "M207.7,24.0 L211.2,24.1 L214.9,37.7 L224.5,42.1 L222.3,55.5 L231.8,59.4 L230.1,63.4 L234.1,67.0 L224.4,73.6 L221.3,69.1 L216.2,70.4 L221.4,79.6 L221.5,90.0 L227.1,87.9 L231.0,94.5 L254.4,107.2 L245.2,114.4 L240.3,128.9 L280.0,150.0 L299.9,149.8 L324.9,164.7 L356.3,167.8 L358.1,143.2 L365.6,140.4 L369.1,144.3 L367.3,155.5 L372.7,160.7 L413.3,161.0 L416.4,153.2 L409.3,149.5 L408.7,144.4 L423.5,144.5 L453.1,121.3 L464.3,125.8 L474.6,120.5 L478.9,122.3 L476.4,127.3 L482.2,130.2 L477.9,135.5 L489.8,136.3 L493.4,142.2 L486.1,148.4 L489.9,156.5 L483.8,152.2 L475.6,153.8 L460.7,164.0 L461.1,172.8 L453.2,183.1 L454.6,188.9 L446.2,207.4 L434.2,204.1 L435.2,218.8 L427.9,237.3 L425.1,234.2 L423.5,237.0 L418.9,209.7 L414.0,209.5 L409.0,221.7 L402.5,211.0 L405.8,203.5 L413.3,202.6 L418.3,191.1 L422.2,190.5 L415.6,186.5 L383.2,184.9 L380.8,170.1 L376.2,173.6 L362.1,164.0 L363.9,168.0 L357.9,176.3 L371.0,184.9 L363.1,186.4 L357.0,194.9 L367.4,200.6 L364.5,210.6 L370.7,217.7 L372.5,242.7 L367.0,243.3 L366.3,233.4 L365.0,243.6 L363.9,237.4 L360.4,243.6 L355.3,229.9 L359.1,235.2 L340.8,247.2 L342.7,257.1 L333.7,268.1 L329.7,265.9 L332.9,268.7 L316.7,271.6 L314.6,276.4 L321.2,273.0 L274.7,313.4 L273.5,322.0 L258.2,325.9 L254.6,334.7 L252.9,330.7 L251.6,335.6 L249.6,332.6 L243.9,335.9 L240.5,359.4 L244.4,371.5 L240.6,368.7 L244.6,375.3 L235.1,405.3 L237.7,421.1 L229.4,421.7 L223.9,434.0 L231.8,438.9 L216.6,439.9 L211.4,451.5 L203.4,456.0 L189.3,442.8 L184.9,421.9 L164.2,381.2 L158.4,355.2 L144.1,330.1 L135.9,292.9 L137.2,281.3 L134.2,284.7 L134.4,278.9 L138.3,280.5 L132.4,270.5 L136.8,256.2 L131.2,246.3 L139.5,240.4 L131.0,241.9 L133.7,236.7 L130.3,237.0 L136.3,232.3 L125.1,232.2 L124.5,249.1 L104.5,256.8 L78.3,232.0 L96.3,227.8 L101.1,219.2 L87.7,224.6 L70.7,213.8 L76.5,207.0 L66.6,211.2 L68.3,206.1 L75.1,205.7 L75.4,199.9 L93.3,202.5 L109.5,198.6 L103.3,178.7 L97.3,178.2 L96.0,165.3 L86.5,162.0 L86.9,155.9 L98.7,141.9 L105.9,146.8 L121.1,142.7 L128.1,130.0 L136.5,125.6 L142.9,111.7 L151.3,107.6 L150.0,104.7 L161.8,93.5 L160.2,81.8 L172.0,74.9 L162.2,71.6 L162.1,66.0 L157.2,67.0 L152.2,60.5 L151.6,51.7 L156.1,48.2 L150.6,46.7 L151.0,37.4 L178.4,39.6 L207.7,24.0 Z";
 const ORIGIN = { latitude: 28.6139, longitude: 77.209 };
 
 function project(latitude: number, longitude: number) {
+  const minLon = 68.143403;
+  const maxLat = 35.495406;
+  const scale = 15.755261847163673;
+  const offsetX = 66.58516299617474;
+  const offsetY = 24;
+  const latScale = 0.9271838545667874;
   return {
-    x: 72 + (longitude - 67.5) * 17.2,
-    y: 62 + (37.5 - latitude) * 17.2,
+    x: offsetX + (longitude - minLon) * latScale * scale,
+    y: offsetY + (maxLat - latitude) * scale,
   };
 }
 
-const indiaOutline = [
-  [97.2, 28.2], [94.8, 27.8], [92.8, 26.9], [91.4, 26.2],
-  [89.8, 26.1], [88.2, 26.7], [86.5, 26.4], [84.7, 27.1],
-  [82.8, 28.1], [81.1, 30.2], [79.1, 32.1], [77.3, 35.5],
-  [75.2, 35.9], [73.5, 34.8], [71.7, 33.1], [70.2, 31.2],
-  [68.8, 29.8], [69.4, 27.2], [68.2, 24.6], [69.4, 22.4],
-  [70.7, 21.4], [72.5, 20.5], [73.3, 18.5], [73.8, 15.5],
-  [75.1, 12.5], [76.8, 8.2], [78.5, 10.1], [79.8, 13.1],
-  [81.4, 15.5], [83.2, 18.2], [85.1, 20.2], [87.1, 21.7],
-  [88.9, 22.2], [90.3, 22.1], [91.7, 22.9], [93.1, 24.2],
-  [95.1, 25.1], [96.8, 26.4],
-];
-
-const outlinePath = indiaOutline
-  .map(([longitude, latitude], index) => {
-    const point = project(latitude, longitude);
-    return `${index === 0 ? "M" : "L"} ${point.x.toFixed(1)} ${point.y.toFixed(1)}`;
-  })
-  .join(" ") + " Z";
-
-export default function DeliveryReachMap({
-  locations,
-}: {
-  locations: DeliveryLocation[];
-}) {
+export default function DeliveryReachMap({ locations }: { locations: DeliveryLocation[] }) {
   const origin = project(ORIGIN.latitude, ORIGIN.longitude);
 
   return (
-    <section className="relative overflow-hidden bg-[#071A35] py-16 text-white sm:py-20">
-      <div className="pointer-events-none absolute inset-0 opacity-[0.08]" aria-hidden="true">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,#D4AF37_0,transparent_48%)]" />
-        <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,.12)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.12)_1px,transparent_1px)] bg-[size:44px_44px]" />
+    <section className="relative overflow-hidden bg-[#071A35] py-10 text-white sm:py-12">
+      <div className="pointer-events-none absolute inset-0 opacity-[0.07]" aria-hidden="true">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_45%,#D4AF37_0,transparent_48%)]" />
       </div>
 
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mx-auto mb-10 max-w-2xl text-center">
-          <p className="mb-3 text-xs font-bold uppercase tracking-[0.28em] text-[#D4AF37]">
+      <div className="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="mb-7 max-w-2xl">
+          <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.24em] text-[#D4AF37]">
             From our store to your doorstep
           </p>
-          <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+          <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">
             Delivering Happiness <span className="text-[#D4AF37]">Across India</span>
           </h2>
-          <p className="mt-4 text-sm leading-7 text-white/70 sm:text-base">
+          <p className="mt-2 max-w-xl text-sm leading-6 text-white/65">
             Every pin marks a place where a Vaishnavi Collections order has reached.
             Wherever you are in India, we would love to serve you next.
           </p>
         </div>
 
-        <div className="grid items-center gap-8 lg:grid-cols-[1.45fr_.75fr]">
-          <div className="overflow-hidden rounded-[1.75rem] border border-white/10 bg-[#0B2345] p-3 shadow-2xl sm:p-6">
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-3 px-2">
-              <span className="text-xs font-semibold uppercase tracking-[0.18em] text-white/60">
+        <div className="grid items-stretch gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(280px,.8fr)] lg:gap-5">
+          <div className="min-w-0 rounded-2xl border border-white/10 bg-[#0B2345] p-3 sm:p-5">
+            <div className="mb-2 flex items-center justify-between gap-3 px-1">
+              <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/55">
                 Our delivery network
               </span>
-              <span className="rounded-full border border-[#D4AF37]/30 bg-[#D4AF37]/10 px-3 py-1 text-xs font-semibold text-[#E8C967]">
+              <span className="rounded-full border border-[#D4AF37]/30 bg-[#D4AF37]/10 px-2.5 py-1 text-[11px] font-semibold text-[#E8C967]">
                 {locations.length} {locations.length === 1 ? "destination" : "destinations"}
               </span>
             </div>
 
-            <svg viewBox="0 0 600 650" role="img" aria-label={`Illustrative India delivery map showing ${locations.length} delivered locations connected to New Delhi`} className="mx-auto block h-auto w-full max-w-[620px]">
+            <svg viewBox="0 0 560 480" role="img"
+              aria-label={`Map of India showing ${locations.length} delivery destinations from New Delhi`}
+              className="mx-auto block h-auto max-h-[390px] w-full">
               <defs>
-                <linearGradient id="indiaFill" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stopColor="#173B65" />
+                <linearGradient id="vcIndiaFill" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stopColor="#1B416B" />
                   <stop offset="100%" stopColor="#102B4E" />
                 </linearGradient>
-                <filter id="pinGlow" x="-100%" y="-100%" width="300%" height="300%">
-                  <feGaussianBlur stdDeviation="4" result="blur" />
+                <filter id="vcMapGlow" x="-100%" y="-100%" width="300%" height="300%">
+                  <feGaussianBlur stdDeviation="3" result="blur" />
                   <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
                 </filter>
               </defs>
 
-              <path d={outlinePath} fill="url(#indiaFill)" stroke="#D4AF37" strokeOpacity=".65" strokeWidth="2.2" strokeLinejoin="round" />
-              <path d="M 405 345 Q 435 315 458 302" fill="none" stroke="#D4AF37" strokeOpacity=".25" strokeWidth="1.2" strokeDasharray="3 7" />
-              <path d="M 455 302 l 8 -3 l -3 8" fill="none" stroke="#D4AF37" strokeOpacity=".4" />
+              <path d={INDIA_OUTLINE} fill="url(#vcIndiaFill)" stroke="#D4AF37"
+                strokeWidth="1.7" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
 
-              {locations.map((location) => {
+              {locations.map((location, index) => {
                 const point = project(location.latitude, location.longitude);
-                const curve = `M ${origin.x} ${origin.y} Q ${(origin.x + point.x) / 2 + 28} ${(origin.y + point.y) / 2 - 20} ${point.x} ${point.y}`;
+                const curve = `M ${origin.x} ${origin.y} Q ${(origin.x + point.x) / 2 + 12} ${(origin.y + point.y) / 2 - 12} ${point.x} ${point.y}`;
                 return (
                   <g key={location.id}>
-                    <path d={curve} fill="none" stroke="#D4AF37" strokeWidth="2" strokeDasharray="6 7" strokeLinecap="round" opacity=".9" />
-                    <circle cx={point.x} cy={point.y} r="10" fill="#D4AF37" opacity=".18" />
-                    <circle cx={point.x} cy={point.y} r="5.5" fill="#D4AF37" stroke="#FFF4CC" strokeWidth="2" filter="url(#pinGlow)" />
+                    <path d={curve} fill="none" stroke="#D4AF37" strokeWidth="1.6"
+                      strokeDasharray="5 6" strokeLinecap="round" opacity=".9"
+                      vectorEffect="non-scaling-stroke" />
+                    <circle cx={point.x} cy={point.y} r="8" fill="#D4AF37" opacity=".2" />
+                    <circle cx={point.x} cy={point.y} r="4.5" fill="#D4AF37"
+                      stroke="#FFF4CC" strokeWidth="1.6" filter="url(#vcMapGlow)" />
                     <title>{location.city}, {location.state}</title>
                   </g>
                 );
               })}
 
-              <circle cx={origin.x} cy={origin.y} r="18" fill="#D4AF37" opacity=".16" />
-              <circle cx={origin.x} cy={origin.y} r="9" fill="#D4AF37" stroke="#FFF4CC" strokeWidth="2.5" />
-              <path d={`M ${origin.x} ${origin.y - 13} L ${origin.x + 13} ${origin.y - 31}`} stroke="#D4AF37" strokeWidth="1.5" />
-              <rect x={origin.x + 9} y={origin.y - 54} width="112" height="25" rx="12.5" fill="#D4AF37" />
-              <text x={origin.x + 65} y={origin.y - 37} textAnchor="middle" fill="#071A35" fontSize="11" fontWeight="700">NEW DELHI · ORIGIN</text>
-
-              {locations.map((location) => {
-                const point = project(location.latitude, location.longitude);
-                return (
-                  <g key={`label-${location.id}`}>
-                    <text x={point.x + 10} y={point.y - 10} fill="#FFF7DB" fontSize="11" fontWeight="600" stroke="#0B2345" strokeWidth="3" paintOrder="stroke">
-                      {location.city.length > 18 ? `${location.city.slice(0, 16)}…` : location.city}
-                    </text>
-                  </g>
-                );
-              })}
+              <circle cx={origin.x} cy={origin.y} r="13" fill="#D4AF37" opacity=".18" />
+              <circle cx={origin.x} cy={origin.y} r="6.5" fill="#D4AF37"
+                stroke="#FFF4CC" strokeWidth="2" />
+              <text x={origin.x + 12} y={origin.y - 10} fill="#FFF0B8"
+                fontSize="11" fontWeight="700" paintOrder="stroke" stroke="#0B2345" strokeWidth="3">
+                NEW DELHI · ORIGIN
+              </text>
             </svg>
 
-            <div className="mt-2 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 border-t border-white/10 px-2 pt-4 text-xs text-white/65">
-              <span className="inline-flex items-center gap-2"><span className="size-2.5 rounded-full bg-[#D4AF37]" /> Delivered location</span>
-              <span className="inline-flex items-center gap-2"><span className="h-0 w-7 border-t-2 border-dashed border-[#D4AF37]" /> Route from New Delhi</span>
-              <span className="inline-flex items-center gap-2"><span className="size-2.5 rounded-full border-2 border-[#FFF4CC] bg-[#D4AF37]" /> Dispatch origin</span>
+            <div className="mt-1 flex flex-wrap justify-center gap-x-5 gap-y-2 border-t border-white/10 px-1 pt-3 text-[10px] text-white/60">
+              <span className="inline-flex items-center gap-2"><span className="size-2 rounded-full bg-[#D4AF37]" /> Delivered destination</span>
+              <span className="inline-flex items-center gap-2"><span className="h-0 w-6 border-t-2 border-dashed border-[#D4AF37]" /> Route from New Delhi</span>
+              <span className="inline-flex items-center gap-2"><span className="size-2 rounded-full border border-[#FFF4CC] bg-[#D4AF37]" /> Dispatch origin</span>
             </div>
           </div>
 
-          <div className="space-y-5">
-            <div className="rounded-3xl border border-white/10 bg-white/[0.06] p-6">
+          <aside className="flex min-w-0 flex-col gap-4">
+            <div className="rounded-2xl border border-white/10 bg-white/[0.06] p-4 sm:p-5">
               <div className="flex items-center gap-3">
-                <div className="flex size-11 items-center justify-center rounded-2xl bg-[#D4AF37]/15 text-[#D4AF37]">
+                <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#D4AF37]/15 text-[#D4AF37]">
                   <PackageCheck className="size-5" />
                 </div>
                 <div>
-                  <p className="text-3xl font-semibold tabular-nums">{locations.length}</p>
-                  <p className="text-xs text-white/55">Delivery destinations shown</p>
+                  <p className="text-2xl font-semibold tabular-nums">{locations.length}</p>
+                  <p className="text-xs text-white/55">Confirmed delivery destinations</p>
                 </div>
               </div>
-              <div className="mt-5 flex items-start gap-3 border-t border-white/10 pt-5">
-                <Truck className="mt-0.5 size-5 shrink-0 text-[#D4AF37]" />
-                <p className="text-sm leading-6 text-white/70">
+              <div className="mt-4 flex items-start gap-3 border-t border-white/10 pt-4">
+                <Truck className="mt-0.5 size-4 shrink-0 text-[#D4AF37]" />
+                <p className="text-sm text-white/70">
                   Dispatch origin: <strong className="font-semibold text-white">New Delhi, India</strong>
                 </p>
               </div>
             </div>
 
-            <div className="rounded-3xl border border-white/10 bg-white/[0.06] p-6">
-              <h3 className="mb-4 flex items-center gap-2 text-sm font-semibold text-[#E8C967]">
+            <div className="min-h-0 flex-1 rounded-2xl border border-white/10 bg-white/[0.06] p-4 sm:p-5">
+              <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-[#E8C967]">
                 <MapPin className="size-4" /> Places we have delivered
               </h3>
               {locations.length ? (
-                <ul className="space-y-3">
-                  {locations.map((location) => (
-                    <li key={location.id} className="flex items-start gap-3 border-b border-white/[0.08] pb-3 last:border-0 last:pb-0">
-                      <span className="mt-1.5 size-2 shrink-0 rounded-full bg-[#D4AF37]" />
-                      <span>
-                        <span className="block text-sm font-medium text-white">{location.city}</span>
+                <ul className="grid grid-cols-1 gap-0 sm:grid-cols-2 lg:grid-cols-1">
+                  {locations.map((location, index) => (
+                    <li key={location.id} className="flex items-start gap-3 border-b border-white/[0.08] py-2.5 first:pt-1 last:border-0">
+                      <span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full border border-[#D4AF37]/35 bg-[#D4AF37]/10 text-[10px] font-semibold text-[#E8C967]">
+                        {index + 1}
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block break-words text-sm font-medium text-white">{location.city}</span>
                         <span className="text-xs text-white/55">{location.state}</span>
                       </span>
                     </li>
@@ -173,10 +152,10 @@ export default function DeliveryReachMap({
                 </p>
               )}
             </div>
-            <p className="text-center text-[11px] leading-5 text-white/40">
+            <p className="text-[10px] leading-5 text-white/40">
               Map locations are approximate and shown at city or locality level to protect customer privacy.
             </p>
-          </div>
+          </aside>
         </div>
       </div>
     </section>
