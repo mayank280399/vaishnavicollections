@@ -231,19 +231,19 @@ export type Slide = {
 export const slides: Slide[] = [
   {
     id: 1,
-    title: "Beautiful Poshak & Shringar\nfor Your Kanha Ji",
-    subtitle: "Laddu Gopal Collection",
+    title: "Beautiful Finds for\nEvery Occasion & Home",
+    subtitle: "Shop, Discover & Grow with Us",
 
-    mobileTitle: "Beautiful Poshak & Shringar\nfor Your Kanha Ji",
-    mobileSubtitle: "Laddu Gopal Collection",
+    mobileTitle: "Beautiful Finds for\nEvery Occasion & Home",
+    mobileSubtitle: "Vaishnavi Collections",
 
     description:
-      "Discover beautiful poshak, mukuts, jewellery and shringar accessories for your Laddu Gopal Ji.",
+      "Discover Laddu Gopal poshak, home décor, jewellery, beauty essentials and handmade hair accessories. Retail and bulk enquiries welcome.",
 
-    cta: "Shop Laddu Gopal",
-    ctaLink: "/products?category=Laddu%20Gopal",
+    cta: "Shop Collections",
+    ctaLink: "/products",
 
-    badge: "Laddu Gopal Collection",
+    badge: "Vaishnavi Collections",
 
     bg: "linear-gradient(90deg, rgba(7, 26, 53, 0.84) 0%, rgba(7, 26, 53, 0.64) 28%, rgba(7, 26, 53, 0.26) 55%, rgba(7, 26, 53, 0) 78%)",
 
