@@ -17,6 +17,7 @@ import type { DeliveryLocation } from "./types";
 
 const ORIGIN: [number, number] = [28.6139, 77.209];
 const GOLD = "#D4AF37";
+const ROUTE_NAVY = "#071A35";
 
 function FitDeliveryBounds({ locations }: { locations: DeliveryLocation[] }) {
   const map = useMap();
@@ -100,7 +101,7 @@ export default function LeafletDeliveryMap({ locations }: { locations: DeliveryL
                   <Polyline
                     key={`route-${location.id}`}
                     positions={[ORIGIN, [location.latitude, location.longitude]]}
-                    pathOptions={{ color: GOLD, weight: 2.5, opacity: 0.9, dashArray: "7 9" }}
+                    pathOptions={{ color: ROUTE_NAVY, weight: 2.5, opacity: 0.9, dashArray: "7 9" }}
                   />
                 ))}
 
@@ -134,7 +135,7 @@ export default function LeafletDeliveryMap({ locations }: { locations: DeliveryL
 
             <div className="flex flex-wrap justify-center gap-x-4 gap-y-1.5 px-1 pt-3 text-[9px] text-white/60 sm:text-[10px]">
               <span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full bg-[#E5B83E]" /> Delivered destination</span>
-              <span className="inline-flex items-center gap-1.5"><span className="h-0 w-5 border-t-2 border-dashed border-[#F0CB62]" /> Route from Delhi</span>
+              <span className="inline-flex items-center gap-1.5"><span className="h-0 w-5 border-t-2 border-dashed border-[#071A35]" /> Route from Delhi</span>
               <span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full border border-[#FFF0B8] bg-[#F1C64F]" /> Store origin</span>
             </div>
           </div>
