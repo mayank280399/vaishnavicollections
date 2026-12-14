@@ -320,7 +320,7 @@ export const slides: Slide[] = [
 
 export type TestimonialSource =
   | "google" | "instagram_dm" | "instagram_comment" | "instagram_story"
-  | "whatsapp" | "amazon" | "flipkart" | "meesho" | "direct" | "in_store";
+  | "whatsapp" | "amazon" | "flipkart" | "meesho" | "direct" | "in_store" | "unspecified";
 
 export type Testimonial = {
   id: number;
@@ -344,8 +344,7 @@ export const testimonials: Testimonial[] = [
     text: "Best quality bedsheets in an affordable price.",
     rating: 5,
     avatar: "",
-    source: "direct",
-    orderType: "retail",
+    source: "unspecified",
   },
   {
     id: 2,
@@ -355,8 +354,7 @@ export const testimonials: Testimonial[] = [
     text: "We have bought bangels from this shop. Best quality in affordable price and the nature of the vendor is also nice.",
     rating: 5,
     avatar: "",
-    source: "direct",
-    orderType: "retail",
+    source: "unspecified",
   },
   {
     id: 3,
@@ -366,8 +364,7 @@ export const testimonials: Testimonial[] = [
     text: "Product is very nice... And also the dealing with customers... Thank U so much...",
     rating: 5,
     avatar: "",
-    source: "direct",
-    orderType: "retail",
+    source: "unspecified",
   },
 ];
 
