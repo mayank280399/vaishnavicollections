@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useInView } from "react-intersection-observer";
-import { Star, ChevronLeft, ChevronRight, ExternalLink, Quote, MapPin, MessageCircle, Instagram, ShoppingBag, Store } from "lucide-react";
+import { Star, ChevronLeft, ChevronRight, ExternalLink, Quote, MapPin, MessageCircle, Camera, ShoppingBag, Store } from "lucide-react";
 import { testimonials, type Testimonial, type TestimonialSource } from "@/lib/data";
 import Image from "next/image";
 
@@ -25,9 +25,9 @@ const SOURCE_LABELS: Record<TestimonialSource, string> = {
 
 const SOURCE_ICONS = {
   google: MapPin,
-  instagram_dm: Instagram,
-  instagram_comment: Instagram,
-  instagram_story: Instagram,
+  instagram_dm: Camera,
+  instagram_comment: Camera,
+  instagram_story: Camera,
   whatsapp: MessageCircle,
   amazon: ShoppingBag,
   flipkart: ShoppingBag,
