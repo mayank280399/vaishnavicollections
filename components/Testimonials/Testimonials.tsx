@@ -88,6 +88,12 @@ function Avatar({ review, featured }: { review: Testimonial; featured: boolean }
 
 function ReviewCard({ review, featured = false }: { review: Testimonial; featured?: boolean }) {
   const Icon = SOURCE_ICONS[review.source] ?? MessageCircle;
+  const [expanded, setExpanded] = useState(false);
+  const characterLimit = 180;
+  const isLongReview = review.text.length > characterLimit;
+  const displayedText = expanded || !isLongReview
+    ? review.text
+    : `${review.text.slice(0, characterLimit).trimEnd()}…`;
   return (
     <article className={`relative flex h-full min-h-[300px] flex-col overflow-hidden rounded-[1.65rem] border p-6 shadow-[0_14px_45px_rgba(7,26,53,0.07)] transition-transform duration-300 hover:-translate-y-1 sm:p-7 ${featured ? "border-[#D4AF37]/60 bg-[#071A35] text-white shadow-[0_20px_55px_rgba(7,26,53,0.18)]" : "border-[#D4AF37]/25 bg-white text-[#071A35]"}`}>
       <Quote aria-hidden="true" className={`pointer-events-none absolute right-5 top-5 ${featured ? "text-[#D4AF37]/15" : "text-[#071A35]/[0.06]"}`} size={76} />
@@ -98,9 +104,21 @@ function ReviewCard({ review, featured = false }: { review: Testimonial; feature
         </span>
         <Stars rating={review.rating} />
       </div>
-      <blockquote className={`relative mt-7 flex-1 text-[15px] font-medium leading-7 sm:text-base ${featured ? "text-white" : "text-[#26364B]"}`}>
-        <span className="mr-1 text-xl text-[#D4AF37]">“</span>{review.text}<span className="ml-1 text-xl text-[#D4AF37]">”</span>
-      </blockquote>
+      <div className="relative mt-7 flex-1">
+        <blockquote className={`text-[15px] font-medium leading-7 sm:text-base ${featured ? "text-white" : "text-[#26364B]"}`}>
+          <span className="mr-1 text-xl text-[#D4AF37]">“</span>{displayedText}<span className="ml-1 text-xl text-[#D4AF37]">”</span>
+        </blockquote>
+        {isLongReview && (
+          <button
+            type="button"
+            onClick={() => setExpanded((value) => !value)}
+            aria-expanded={expanded}
+            className={`mt-2 text-xs font-bold underline underline-offset-4 transition ${featured ? "text-[#F0D77B] hover:text-white" : "text-[#806200] hover:text-[#071A35]"}`}
+          >
+            {expanded ? "Show less" : "Read more"}
+          </button>
+        )}
+      </div>
       <div className={`relative mt-7 flex items-center gap-3 border-t pt-5 ${featured ? "border-white/15" : "border-[#071A35]/10"}`}>
         <Avatar review={review} featured={featured} />
         <div className="min-w-0 flex-1">
