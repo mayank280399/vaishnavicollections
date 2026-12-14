@@ -318,14 +318,21 @@ export const slides: Slide[] = [
 ];
 // ─── Testimonials ─────────────────────────────────────────────────────────────
 
+export type TestimonialSource =
+  | "google" | "instagram_dm" | "instagram_comment" | "instagram_story"
+  | "whatsapp" | "amazon" | "flipkart" | "meesho" | "direct" | "in_store";
+
 export type Testimonial = {
   id: number;
   name: string;
-  // role: string;
-  // location: string;
   text: string;
-  rating: number;
-  avatar: string;
+  rating?: number;
+  avatar?: string;
+  source: TestimonialSource;
+  sourceUrl?: string;
+  location?: string;
+  orderType?: "retail" | "wholesale" | "made_to_order" | "other";
+  date?: string;
 };
 
 export const testimonials: Testimonial[] = [
@@ -337,6 +344,8 @@ export const testimonials: Testimonial[] = [
     text: "Best quality bedsheets in an affordable price.",
     rating: 5,
     avatar: "",
+    source: "direct",
+    orderType: "retail",
   },
   {
     id: 2,
@@ -346,6 +355,8 @@ export const testimonials: Testimonial[] = [
     text: "We have bought bangels from this shop. Best quality in affordable price and the nature of the vendor is also nice.",
     rating: 5,
     avatar: "",
+    source: "direct",
+    orderType: "retail",
   },
   {
     id: 3,
@@ -355,6 +366,8 @@ export const testimonials: Testimonial[] = [
     text: "Product is very nice... And also the dealing with customers... Thank U so much...",
     rating: 5,
     avatar: "",
+    source: "direct",
+    orderType: "retail",
   },
 ];
 
