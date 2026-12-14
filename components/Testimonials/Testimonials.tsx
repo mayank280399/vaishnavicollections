@@ -20,6 +20,7 @@ const SOURCE_LABELS: Record<TestimonialSource, string> = {
   meesho: "Meesho Review",
   direct: "Direct Customer Feedback",
   in_store: "In-store Feedback",
+  unspecified: "Customer Feedback · Source to be added",
 };
 
 const SOURCE_ICONS = {
@@ -33,6 +34,7 @@ const SOURCE_ICONS = {
   meesho: ShoppingBag,
   direct: MessageCircle,
   in_store: Store,
+  unspecified: MessageCircle,
 };
 
 const ORDER_LABELS = {
