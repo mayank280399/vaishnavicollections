@@ -5,6 +5,7 @@ import ContactVisitStore from "@/components/contact/ContactVisitStore";
 import ContactHelp from "@/components/contact/ContactHelp";
 import ContactFAQs from "@/components/contact/ContactFAQs";
 import ContactCTA from "@/components/contact/ContactCTA";
+import Testimonials from "@/components/Testimonials/Testimonials";
 import { createPublicClient } from "@/lib/supabase/public-server";
 import { getSiteUrl } from "@/lib/site-url";
 import type { Metadata } from "next";
@@ -159,6 +160,8 @@ export default async function ContactPage() {
       {contactData.madeToOrderEnabled && (
         <ContactHelp data={contactData} />
       )}
+
+      <Testimonials variant="compact" />
 
       <ContactFAQs
         panIndiaShipping={contactData.panIndiaShipping}
