@@ -344,7 +344,7 @@ export const testimonials: Testimonial[] = [
     text: "Best quality bedsheets in an affordable price.",
     rating: 5,
     avatar: "",
-    source: "unspecified",
+    source: "google",
   },
   {
     id: 2,
@@ -354,7 +354,7 @@ export const testimonials: Testimonial[] = [
     text: "We have bought bangels from this shop. Best quality in affordable price and the nature of the vendor is also nice.",
     rating: 5,
     avatar: "",
-    source: "unspecified",
+    source: "google",
   },
   {
     id: 3,
@@ -364,7 +364,17 @@ export const testimonials: Testimonial[] = [
     text: "Product is very nice... And also the dealing with customers... Thank U so much...",
     rating: 5,
     avatar: "",
-    source: "unspecified",
+    source: "google",
+  },
+  {
+    id: 4,
+    name: "Purnima Reddy",
+    // role: "Photographer",
+     location: "Chennai, Tamil Nadu, India",
+    text: "😍heyyy . . that’s my order …. I ordered 200 scrunchies . I just received them and they look so lovely and well done . . But most importantly they were customised to my need . And they are handmade 😍😍 We needed specific colour. While many vendors were only offering mixed colours, they were offering to customise and give. When I mentioned my choice@of colours, before starting work I was shown the fabric colour and also little details were considered. When they ran out of a particular shade of peace when they still had to make 3 scrunchies more of that colour, they informed me and asked me whether I am ok for 3 pieces alone in a slightly different shade . Thats something that stands out. Quality is great and most importantly I was being given constant updates till my order was being made . The ordered was delivered as on@the promised date . . Loved the whole scrunchie experience. . ❤️❤️ wishing @vaishnavicollections_vc all the best and wishing they get many many more orders . .",
+    rating: 5,
+    avatar: "",
+    source: "instagram_comment",
   },
 ];
 
