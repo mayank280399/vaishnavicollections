@@ -297,19 +297,19 @@ export const slides: Slide[] = [
   {
     id: 4,
 
-    title: "Made Especially\nfor You",
-    subtitle: "Made-to-Order Collection",
+    title: "Made by Hand,\nCustomized for You",
+    subtitle: "Handmade Wholesale & Custom Orders for Businesses",
 
-    mobileTitle: "Made Especially\nfor You",
-    mobileSubtitle: "Made to Order",
+    mobileTitle: "Made by Hand,\nCustomized for You",
+    mobileSubtitle: "Handmade Wholesale & Bulk Orders",
 
     description:
-      "Looking for something specific? We prepare selected products on order with care and attention to detail.",
+      "Looking for handmade scrunchies, bows or hair accessories for your business? Discuss your preferred colours, designs and quantities with our team.",
 
-    cta: "Request a Custom Order",
-    ctaLink: "/contact",
+    cta: "Explore Wholesale",
+    ctaLink: "/wholesale",
 
-    badge: "Made to Order",
+    badge: "Wholesale & Customization",
 
     bg: "linear-gradient(90deg, rgba(7, 26, 53, 0.84) 0%, rgba(7, 26, 53, 0.64) 28%, rgba(7, 26, 53, 0.26) 55%, rgba(7, 26, 53, 0) 78%)",
 
