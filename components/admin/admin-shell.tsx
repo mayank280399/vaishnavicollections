@@ -11,6 +11,7 @@ import {
   CircleDollarSign,
   FolderTree,
   LayoutDashboard,
+  MapPinned,
   LogOut,
   Menu,
   PackageCheck,
@@ -99,6 +100,11 @@ const navigation: NavigationItem[] = [
     name: "Customers",
     href: "/admin/customers",
     icon: Users,
+  },
+  {
+    name: "Delivery Map",
+    href: "/admin/delivery-map",
+    icon: MapPinned,
   },
   {
     name: "Loyalty",

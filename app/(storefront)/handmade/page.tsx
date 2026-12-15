@@ -1,25 +1,9 @@
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-  type ReactNode,
-} from "react";
+import {  useCallback, useEffect, useMemo, useState,  type ReactNode,} from "react";
 import Image from "next/image";
 import Link from "next/link";
-import {
-  ArrowRight,
-  ChevronDown,
-  Heart,
-  Loader2,
-  ShoppingBag,
-  Sparkles,
-  Truck,
-  Users,
-} from "lucide-react";
-
+import { ArrowRight, ChevronDown, Heart, Loader2, ShoppingBag, Sparkles, Truck,  Users,} from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useShopping } from "@/context/ShoppingContext";
 
@@ -287,100 +271,13 @@ function FeatureCard({
   );
 }
 
-function CustomCard({
-  eyebrow,
-  title,
-  description,
-  href,
-}: {
-  eyebrow: string;
-  title: string;
-  description: string;
-  href: string;
-}) {
-  return (
-    <div
-      className="group relative overflow-hidden rounded-[2rem] p-7 sm:p-9"
-      style={{ backgroundColor: NAVY }}
-    >
-      <div
-        className="absolute -right-16 -top-16 h-48 w-48 rounded-full opacity-20"
-        style={{ backgroundColor: GOLD }}
-      />
-
-      <div
-        className="absolute -bottom-20 -left-20 h-48 w-48 rounded-full opacity-10"
-        style={{ backgroundColor: GOLD }}
-      />
-
-      <div className="relative">
-        <p
-          className="text-xs font-bold uppercase tracking-[0.2em]"
-          style={{ color: GOLD }}
-        >
-          {eyebrow}
-        </p>
-
-        <h3 className="mt-3 text-2xl font-black text-white sm:text-3xl">
-          {title}
-        </h3>
-
-        <p className="mt-3 max-w-md text-sm leading-6 text-slate-200">
-          {description}
-        </p>
-
-        <Link
-          href={href}
-          className="mt-7 inline-flex items-center gap-2 rounded-full bg-white px-5 py-3 text-sm font-bold transition group-hover:gap-3"
-          style={{ color: NAVY }}
-        >
-          Explore
-          <ArrowRight className="h-4 w-4" />
-        </Link>
-      </div>
-    </div>
-  );
-}
 
 const faqs = [
-  {
-    question:
-      "Do you accept bulk orders for handmade products?",
-    answer:
-      "Yes. Bulk orders are welcome for selected handmade products. Availability, quantity and pricing depend on the product and your requirements.",
-  },
-  {
-    question:
-      "Can I request a customized handmade product?",
-    answer:
-      "Yes. We accept selected made-to-order and customized requirements. Share your preferred design, colour, quantity or other requirements with us and we can discuss the available options.",
-  },
-  {
-    question:
-      "What handmade products do you offer?",
-    answer:
-      "Our handmade range includes handmade hair accessories such as scrunchies and hair bows, along with selected customized creations.",
-  },
-  {
-    question:
-      "Can I order just one handmade product?",
-    answer:
-      "Yes. Retail orders are welcome, subject to product availability.",
-  },
-  {
-    question:
-      "Do you make customized Laddu Gopal Ji products?",
-    answer:
-      "Yes. Selected Laddu Gopal Ji poshak and accessories can be made to order according to your requirements.",
-  },
-  {
-    question:
-      "Can I order customized cushions or cushion covers?",
-    answer:
-      "Yes. Customized cushions and cushion covers are among the made-to-order options available from Vaishnavi Collections.",
-  },
-];
+  { question: "Do you accept bulk orders for handmade products?", answer: "Yes. Bulk orders are welcome for selected handmade products. Visit our wholesale page to discuss quantities, customization and pricing." },
+  { question: "What handmade products do you offer?", answer: "Our handmade range includes scrunchies, hair bows and selected hair accessories." },
+  { question: "Can I order just one handmade product?", answer: "Yes. Retail orders are welcome, subject to product availability." },
 
+];
 export default function HandmadePage() {
   const supabase = useMemo(
     () => createClient(),
@@ -826,7 +723,7 @@ export default function HandmadePage() {
                 </a>
 
                 <a
-                  href="#custom-orders"
+                  href="/wholesale"
                   className="inline-flex items-center justify-center gap-2 rounded-full border border-white/25 bg-white/10 px-6 py-3.5 text-sm font-extrabold text-white backdrop-blur transition hover:bg-white/15"
                 >
                   Custom / Bulk Enquiry
@@ -1029,17 +926,17 @@ export default function HandmadePage() {
             <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">
               We're preparing more handmade creations
               for our online collection. Check back soon
-              or contact us for custom requirements.
+              or visit our wholesale page for business and bulk enquiries.
             </p>
 
             <a
-              href="#custom-orders"
+              href="/wholesale"
               className="mt-6 inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-bold text-white"
               style={{
                 backgroundColor: NAVY,
               }}
             >
-              Ask About Custom Orders
+              Explore Wholesale & Customisation
               <ArrowRight className="h-4 w-4" />
             </a>
           </div>
@@ -1093,57 +990,6 @@ export default function HandmadePage() {
               </Link>
             </div>
           )}
-      </section>
-
-      {/* CUSTOM / MADE TO ORDER */}
-      <section
-        id="custom-orders"
-        className="scroll-mt-24 border-y border-slate-200 bg-white"
-      >
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
-          <div className="max-w-2xl">
-            <p
-              className="text-xs font-bold uppercase tracking-[0.2em]"
-              style={{ color: GOLD }}
-            >
-              Made to order
-            </p>
-
-            <h2 className="mt-2 text-3xl font-black tracking-tight text-[#071A35] sm:text-4xl">
-              Have something specific in mind?
-            </h2>
-
-            <p className="mt-4 text-sm leading-7 text-slate-600 sm:text-base">
-              Some creations are better when they're
-              made especially for you. Share your
-              requirements with Vaishnavi Collections
-              and we'll discuss the available options.
-            </p>
-          </div>
-
-          <div className="mt-10 grid gap-5 md:grid-cols-3">
-            <CustomCard
-              eyebrow="Laddu Gopal Ji"
-              title="Poshak & Accessories"
-              description="Ask about selected customized Laddu Gopal Ji poshak and accessories made according to your requirements."
-              href="/collections/laddu-gopal"
-            />
-
-            <CustomCard
-              eyebrow="Home"
-              title="Cushions & Covers"
-              description="Customized cushions and cushion covers for personal, gifting and special requirements."
-              href="/collections/home-furnishing"
-            />
-
-            <CustomCard
-              eyebrow="Handmade"
-              title="Hair Accessories"
-              description="Handmade scrunchies, bows and selected hair accessories can be discussed for custom requirements."
-              href="/collections/hair-accessories"
-            />
-          </div>
-        </div>
       </section>
 
       {/* RETAIL / BULK */}
@@ -1328,8 +1174,7 @@ export default function HandmadePage() {
             </h2>
 
             <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-slate-600">
-              A few quick answers about handmade,
-              customized and bulk orders.
+              A few quick answers about shopping our handmade collection.
             </p>
           </div>
 

@@ -1,0 +1,28 @@
+/* Leaflet delivery map: branded pin styling */
+.vc-delivery-map .leaflet-container {
+  font-family: inherit;
+  z-index: 0;
+}
+.vc-delivery-map .leaflet-control-attribution {
+  font-size: 9px;
+}
+.vc-delivery-map .leaflet-control-zoom a {
+  color: #071a35;
+}
+.vc-delivery-map .leaflet-tooltip {
+  border: 1px solid rgba(212, 175, 55, 0.55);
+  border-radius: 8px;
+  color: #071a35;
+  font-size: 11px;
+  font-weight: 600;
+}
+.vc-delivery-map .leaflet-popup-content-wrapper,
+.vc-delivery-map .leaflet-popup-tip {
+  background: #fffdf7;
+  color: #071a35;
+}
+.vc-delivery-map .leaflet-popup-content {
+  margin: 10px 12px;
+  line-height: 1.55;
+  font-size: 12px;
+}
