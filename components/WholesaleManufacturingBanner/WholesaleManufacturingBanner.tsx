@@ -51,7 +51,7 @@ export default function WholesaleManufacturingBanner() {
 
           <div className="mt-6 flex flex-wrap gap-3">
             <Link
-              href="/handmade#custom-orders"
+              href="/wholesale"
               className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-[#071A35] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#102b50]"
             >
               Enquire for wholesale pricing <ArrowRight size={15} />
