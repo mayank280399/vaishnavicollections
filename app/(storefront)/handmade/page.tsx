@@ -1,25 +1,9 @@
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-  type ReactNode,
-} from "react";
+import {  useCallback, useEffect, useMemo, useState,  type ReactNode,} from "react";
 import Image from "next/image";
 import Link from "next/link";
-import {
-  ArrowRight,
-  ChevronDown,
-  Heart,
-  Loader2,
-  ShoppingBag,
-  Sparkles,
-  Truck,
-  Users,
-} from "lucide-react";
-
+import { ArrowRight, ChevronDown, Heart, Loader2, ShoppingBag, Sparkles, Truck,  Users,} from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useShopping } from "@/context/ShoppingContext";
 
@@ -293,7 +277,7 @@ const faqs = [
   { question: "What handmade products do you offer?", answer: "Our handmade range includes scrunchies, hair bows and selected hair accessories." },
   { question: "Can I order just one handmade product?", answer: "Yes. Retail orders are welcome, subject to product availability." },
 
-
+];
 export default function HandmadePage() {
   const supabase = useMemo(
     () => createClient(),

@@ -252,13 +252,10 @@ export const slides: Slide[] = [
 
   {
     id: 2,
-
     title: "Little Details,\nMade by Hand",
     subtitle: "Handmade Scrunchies & Hair Accessories",
-
     mobileTitle: "Little Details,\nMade by Hand",
     mobileSubtitle: "Handmade Scrunchies & Hair Accessories",
-
     description:
       "Handmade scrunchies, bows and hair accessories made to add a beautiful touch to every look.",
 
@@ -296,23 +293,16 @@ export const slides: Slide[] = [
 
   {
     id: 4,
-
     title: "Made by Hand,\nCustomized for You",
     subtitle: "Handmade Wholesale & Custom Orders for Businesses",
-
     mobileTitle: "Made by Hand,\nCustomized for You",
     mobileSubtitle: "Handmade Wholesale & Bulk Orders",
-
     description:
       "Looking for handmade scrunchies, bows or hair accessories for your business? Discuss your preferred colours, designs and quantities with our team.",
-
     cta: "Explore Wholesale",
     ctaLink: "/wholesale",
-
     badge: "Wholesale & Customization",
-
     bg: "linear-gradient(90deg, rgba(7, 26, 53, 0.84) 0%, rgba(7, 26, 53, 0.64) 28%, rgba(7, 26, 53, 0.26) 55%, rgba(7, 26, 53, 0) 78%)",
-
     image: "/banner-image/banner-made-to-order.png",
   },
 ];
