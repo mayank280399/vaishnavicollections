@@ -1,478 +1,206 @@
 "use client";
 
-import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useMemo, useState } from "react";
+import { motion } from "framer-motion";
 import { useInView } from "react-intersection-observer";
 import {
   Star,
   ChevronLeft,
   ChevronRight,
   ExternalLink,
-  CheckCircle2,
   Quote,
+  MapPin,
+  MessageCircle,
+  Camera,
+  ShoppingBag,
+  Store,
 } from "lucide-react";
-import { testimonials } from "@/lib/data";
+import { testimonials, type Testimonial, type TestimonialSource } from "@/lib/data";
 import Image from "next/image";
 
-/**
- * Replace this with your actual Google Business Profile review URL
- * if you have the direct GBP / Google Maps place URL.
- *
- * This Maps search URL is safe as a fallback and opens the
- * Vaishnavi Collections listing/search on Google Maps.
- */
- const GOOGLE_BUSINESS_PROFILE_URL =
-  "https://www.google.com/maps/search/?api=1&query=Vaishnavi%20Collections%2C%20Gali%20No.%2032%2C%20Indira%20Park%2C%20Kailash%20Puri%2C%20Palam%2C%20New%20Delhi%2C%20Delhi%20110046";
+type Props = { variant?: "home" | "compact" };
 
-function getInitials(name: string) {
-  const parts = name
-    .trim()
-    .split(/\s+/)
-    .filter(Boolean);
+const SOURCE_LABELS: Record<TestimonialSource, string> = {
+  google: "Google Review",
+  instagram_dm: "Instagram DM",
+  instagram_comment: "Instagram Comment",
+  instagram_story: "Instagram Story Reply",
+  whatsapp: "WhatsApp Feedback",
+  amazon: "Amazon Review",
+  flipkart: "Flipkart Review",
+  meesho: "Meesho Review",
+  direct: "Direct Customer Feedback",
+  in_store: "In-store Feedback",
+  unspecified: "Customer Feedback",
+};
 
-  if (parts.length === 0) return "?";
+const SOURCE_ICONS = {
+  google: MapPin,
+  instagram_dm: Camera,
+  instagram_comment: Camera,
+  instagram_story: Camera,
+  whatsapp: MessageCircle,
+  amazon: ShoppingBag,
+  flipkart: ShoppingBag,
+  meesho: ShoppingBag,
+  direct: MessageCircle,
+  in_store: Store,
+  unspecified: MessageCircle,
+};
 
-  if (parts.length === 1) {
-    return parts[0].charAt(0).toUpperCase();
-  }
+const ORDER_LABELS = {
+  retail: "Retail order",
+  wholesale: "Wholesale order",
+  made_to_order: "Made-to-order",
+  other: "Customer experience",
+} as const;
 
-  return (
-    parts[0].charAt(0) + parts[parts.length - 1].charAt(0)
-  ).toUpperCase();
+function initials(name: string) {
+  return name.trim().split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toUpperCase() || "?";
 }
 
-function Avatar({
-  name,
-  avatar,
-  size = "normal",
-}: {
-  name: string;
-  avatar?: string;
-  size?: "small" | "normal" | "large";
-}) {
-  const sizeClasses = {
-    small: "h-11 w-11 text-sm",
-    normal: "h-14 w-14 text-base",
-    large: "h-16 w-16 text-lg",
-  };
-
-  if (avatar?.trim()) {
-    return (
-      <div
-        className={`${sizeClasses[size]} shrink-0 overflow-hidden rounded-full border-2 border-[#D4AF37]/60 bg-[#071A35]`}
-      >
-        <Image
-          src={avatar}
-          alt={name}
-          className="h-full w-full object-cover"
-          width={56}
-          height={56}
-        />
-      </div>
-    );
-  }
-
+function Stars({ rating }: { rating?: number }) {
+  if (typeof rating !== "number") return null;
+  const value = Math.max(0, Math.min(5, Math.round(rating)));
   return (
-    <div
-      aria-label={`${name} initials`}
-      className={`${sizeClasses[size]} flex shrink-0 items-center justify-center rounded-full border-2 border-[#D4AF37]/50 bg-gradient-to-br from-[#071A35] to-[#102B50] font-bold tracking-wide text-[#D4AF37] shadow-sm`}
-    >
-      {getInitials(name)}
-    </div>
-  );
-}
-
-function RatingStars({
-  rating,
-  size = 17,
-}: {
-  rating: number;
-  size?: number;
-}) {
-  return (
-    <div
-      className="flex items-center gap-0.5"
-      aria-label={`${rating} out of 5 stars`}
-    >
-      {Array.from({ length: 5 }).map((_, index) => (
-        <Star
-          key={index}
-          size={size}
-          strokeWidth={1.5}
-          className={
-            index < rating
-              ? "fill-[#D4AF37] text-[#D4AF37]"
-              : "text-[#D4AF37]/25"
-          }
-        />
+    <div className="flex items-center gap-0.5" aria-label={`${value} out of 5 stars`}>
+      {Array.from({ length: 5 }, (_, index) => (
+        <Star key={index} size={14} className={index < value ? "fill-[#D4AF37] text-[#D4AF37]" : "text-[#D4AF37]/30"} />
       ))}
     </div>
   );
 }
 
-export default function Testimonials() {
-  const [current, setCurrent] = useState(0);
-  const [direction, setDirection] = useState(1);
-
-  const { ref, inView } = useInView({
-    triggerOnce: true,
-    threshold: 0.1,
-  });
-
-  const go = (dir: number) => {
-    setDirection(dir);
-
-    setCurrent(
-      (c) => (c + dir + testimonials.length) % testimonials.length
+function Avatar({ review, featured }: { review: Testimonial; featured: boolean }) {
+  if (review.avatar?.trim()) {
+    return (
+      <div className="h-11 w-11 shrink-0 overflow-hidden rounded-full border-2 border-[#D4AF37]/60">
+        <Image src={review.avatar} alt={review.name} width={44} height={44} className="h-full w-full object-cover" />
+      </div>
     );
-  };
+  }
+  return (
+    <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#D4AF37]/60 text-sm font-bold ${featured ? "bg-white/10 text-[#E8C75A]" : "bg-[#071A35] text-[#D4AF37]"}`}>
+      {initials(review.name)}
+    </div>
+  );
+}
 
-  const selectTestimonial = (index: number) => {
-    if (index === current) return;
+function ReviewCard({ review, featured = false }: { review: Testimonial; featured?: boolean }) {
+  const Icon = SOURCE_ICONS[review.source] ?? MessageCircle;
+  const [expanded, setExpanded] = useState(false);
+  const characterLimit = 180;
+  const isLongReview = review.text.length > characterLimit;
+  const displayedText = expanded || !isLongReview
+    ? review.text
+    : `${review.text.slice(0, characterLimit).trimEnd()}…`;
+  return (
+    <article className={`relative flex h-full min-h-[300px] flex-col overflow-hidden rounded-[1.65rem] border p-6 shadow-[0_14px_45px_rgba(7,26,53,0.07)] transition-transform duration-300 hover:-translate-y-1 sm:p-7 ${featured ? "border-[#D4AF37]/60 bg-[#071A35] text-white shadow-[0_20px_55px_rgba(7,26,53,0.18)]" : "border-[#D4AF37]/25 bg-white text-[#071A35]"}`}>
+      <Quote aria-hidden="true" className={`pointer-events-none absolute right-5 top-5 ${featured ? "text-[#D4AF37]/15" : "text-[#071A35]/[0.06]"}`} size={76} />
+      <div className="relative flex flex-wrap items-center justify-between gap-3">
+        <span className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-[10px] font-bold tracking-wide ${featured ? "border-[#D4AF37]/35 bg-white/5 text-[#F0D77B]" : "border-[#D4AF37]/35 bg-[#FBF8EF] text-[#705500]"}`}>
+          <Icon size={13} />
+          {SOURCE_LABELS[review.source] ?? "Customer Feedback"}
+        </span>
+        <Stars rating={review.rating} />
+      </div>
+      <div className="relative mt-7 flex-1">
+        <blockquote className={`text-[15px] font-medium leading-7 sm:text-base ${featured ? "text-white" : "text-[#26364B]"}`}>
+          <span className="mr-1 text-xl text-[#D4AF37]">“</span>{displayedText}<span className="ml-1 text-xl text-[#D4AF37]">”</span>
+        </blockquote>
+        {isLongReview && (
+          <button
+            type="button"
+            onClick={() => setExpanded((value) => !value)}
+            aria-expanded={expanded}
+            className={`mt-2 text-xs font-bold underline underline-offset-4 transition ${featured ? "text-[#F0D77B] hover:text-white" : "text-[#806200] hover:text-[#071A35]"}`}
+          >
+            {expanded ? "Show less" : "Read more"}
+          </button>
+        )}
+      </div>
+      <div className={`relative mt-7 flex items-center gap-3 border-t pt-5 ${featured ? "border-white/15" : "border-[#071A35]/10"}`}>
+        <Avatar review={review} featured={featured} />
+        <div className="min-w-0 flex-1">
+          <p className={`truncate text-sm font-bold ${featured ? "text-white" : "text-[#071A35]"}`}>{review.name}</p>
+          <div className={`mt-1 flex flex-wrap gap-x-2 text-[11px] ${featured ? "text-white/60" : "text-gray-500"}`}>
+            {review.location && <span>{review.location}</span>}
+            {review.location && review.orderType && <span>·</span>}
+            {review.orderType && <span>{ORDER_LABELS[review.orderType]}</span>}
+            {review.date && <><span>·</span><span>{review.date}</span></>}
+          </div>
+        </div>
+        {review.sourceUrl && (
+          <a href={review.sourceUrl} target="_blank" rel="noopener noreferrer" aria-label="Open original customer feedback" className={`rounded-full p-2 transition ${featured ? "text-[#D4AF37] hover:bg-white/10" : "text-[#8A6A00] hover:bg-[#D4AF37]/10"}`}>
+            <ExternalLink size={15} />
+          </a>
+        )}
+      </div>
+    </article>
+  );
+}
 
-    setDirection(index > current ? 1 : -1);
-    setCurrent(index);
-  };
+export default function Testimonials({ variant = "home" }: Props) {
+  const compact = variant === "compact";
+  const [start, setStart] = useState(0);
+  const { ref, inView } = useInView({ triggerOnce: true, threshold: 0.08 });
+  const reviews = useMemo(() => testimonials.filter((item) => item.name?.trim() && item.text?.trim()), []);
+  if (!reviews.length) return null;
 
-  const t = testimonials[current];
-
-  const variants = {
-    enter: (d: number) => ({
-      x: d > 0 ? 45 : -45,
-      opacity: 0,
-      scale: 0.98,
-    }),
-
-    center: {
-      x: 0,
-      opacity: 1,
-      scale: 1,
-    },
-
-    exit: (d: number) => ({
-      x: d > 0 ? -45 : 45,
-      opacity: 0,
-      scale: 0.98,
-    }),
-  };
+  const visibleReviews = compact
+    ? reviews.slice(0, 3)
+    : Array.from({ length: Math.min(3, reviews.length) }, (_, offset) => reviews[(start + offset) % reviews.length]);
+  const googleUrl = reviews.find((item) => item.source === "google" && item.sourceUrl)?.sourceUrl;
+  const canNavigate = !compact && reviews.length > 3;
 
   return (
-    <section
-      ref={ref}
-      aria-labelledby="customer-reviews-heading"
-      className="relative w-full overflow-hidden bg-[#F7F5EF] px-4 py-14 sm:px-6 sm:py-18 lg:px-8 lg:py-24"
-    >
-      {/* Decorative background elements */}
-      <div className="pointer-events-none absolute -left-32 top-20 h-72 w-72 rounded-full bg-[#D4AF37]/8 blur-3xl" />
-      <div className="pointer-events-none absolute -right-32 bottom-10 h-80 w-80 rounded-full bg-[#071A35]/8 blur-3xl" />
-
+    <section ref={ref} aria-labelledby="customer-reviews-heading" className={`relative w-full overflow-hidden px-4 sm:px-6 lg:px-8 ${compact ? "bg-white py-12 sm:py-15" : "bg-[#F7F5EF] py-16 sm:py-20 lg:py-24"}`}>
+      <div className="pointer-events-none absolute -left-28 top-10 h-64 w-64 rounded-full bg-[#D4AF37]/[0.08] blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-28 right-0 h-72 w-72 rounded-full bg-[#071A35]/[0.04] blur-3xl" />
       <div className="relative mx-auto w-full max-w-7xl">
-        {/* =========================================================
-            TOP TRUST STRIP
-        ========================================================= */}
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.5 }}
-          className="mb-10 flex justify-center sm:mb-12"
-        >
-          <div className="inline-flex max-w-full items-center gap-3 rounded-full border border-[#D4AF37]/30 bg-white px-4 py-2.5 shadow-sm sm:px-5">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#071A35]">
-              <CheckCircle2
-                size={16}
-                className="text-[#D4AF37]"
-                strokeWidth={2.5}
-              />
-            </div>
-
-            <div className="min-w-0">
-              <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#071A35]">
-                Google Reviews
-              </p>
-
-              <p className="truncate text-[11px] text-gray-500 sm:text-xs">
-                Genuine feedback from our customers
-              </p>
-            </div>
-
-            <RatingStars rating={5} size={14} />
-          </div>
-        </motion.div>
-
-        {/* =========================================================
-            SECTION HEADER
-        ========================================================= */}
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6 }}
-          className="mx-auto mb-10 max-w-3xl text-center sm:mb-12 lg:mb-14"
-        >
-          <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/30 bg-[#D4AF37]/10 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.14em] text-[#8A6A00]">
+        <motion.header initial={{ opacity: 0, y: 18 }} animate={inView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.5 }} className="mx-auto mb-9 max-w-3xl text-center sm:mb-12">
+          <span className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#D4AF37]/35 bg-[#D4AF37]/10 px-4 py-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-[#806200]">
             <span className="h-1.5 w-1.5 rounded-full bg-[#D4AF37]" />
-            Customer Love
+            Real customer experiences
           </span>
-
-          <h2
-            id="customer-reviews-heading"
-            className="text-3xl font-bold tracking-tight text-[#071A35] sm:text-4xl lg:text-5xl"
-          >
-            What Our Customers Say
-          </h2>
-
-          <p className="mx-auto mt-4 max-w-2xl text-sm leading-6 text-gray-600 sm:text-base sm:leading-7">
-            Real reviews from customers who have shopped with
-            <span className="font-semibold text-[#071A35]">
-              {" "}
-              Vaishnavi Collections.
-            </span>
-          </p>
-
+          <h2 id="customer-reviews-heading" className={`font-bold tracking-tight text-[#071A35] ${compact ? "text-2xl sm:text-3xl" : "text-3xl sm:text-4xl lg:text-5xl"}`}>Kind Words from Our Customers</h2>
+          <p className="mx-auto mt-3 max-w-2xl text-sm leading-6 text-gray-600 sm:text-base">Every review is shared by a customer of Vaishnavi Collections, with its feedback source clearly mentioned.</p>
           <div className="mx-auto mt-5 h-px w-16 bg-[#D4AF37]" />
-        </motion.div>
+        </motion.header>
 
-        {/* =========================================================
-            REVIEWS AREA
-        ========================================================= */}
-        <motion.div
-          initial={{ opacity: 0, y: 32 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{
-            duration: 0.6,
-            delay: 0.15,
-          }}
-          className="grid gap-5 lg:grid-cols-[270px_minmax(0,1fr)] lg:gap-7"
-        >
-          {/* =====================================================
-              CUSTOMER SELECTOR
-          ===================================================== */}
-          <div className="min-w-0">
-            <div className="mb-3 flex items-center justify-between lg:mb-4">
-              <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#071A35]/60">
-                Customer Reviews
-              </p>
+        <div className={`grid gap-4 md:grid-cols-2 lg:gap-5 ${visibleReviews.length === 3 ? "xl:grid-cols-3" : ""}`}>
+          {visibleReviews.map((review, index) => (
+            <motion.div key={review.id} initial={{ opacity: 0, y: 20 }} animate={inView ? { opacity: 1, y: 0 } : {}} transition={{ duration: 0.45, delay: index * 0.08 }}>
+              <ReviewCard review={review} featured={visibleReviews.length === 3 && index === 1} />
+            </motion.div>
+          ))}
+        </div>
 
-              <span className="text-xs font-medium text-gray-400">
-                {current + 1} / {testimonials.length}
-              </span>
-            </div>
-
-            <div className="flex gap-3 overflow-x-auto pb-2 [-ms-overflow-style:none] [scrollbar-width:none] lg:flex-col lg:overflow-visible lg:pb-0 [&::-webkit-scrollbar]:hidden">
-              {testimonials.map((testimonial, i) => {
-                const active = i === current;
-
-                return (
-                  <button
-                    key={testimonial.id}
-                    type="button"
-                    onClick={() => selectTestimonial(i)}
-                    aria-current={active ? "true" : undefined}
-                    className={`group relative flex min-w-[220px] items-center gap-3 rounded-2xl border p-3 text-left transition-all duration-300 lg:min-w-0 ${
-                      active
-                        ? "border-[#D4AF37]/50 bg-[#071A35] shadow-lg shadow-[#071A35]/10"
-                        : "border-gray-200/80 bg-white/75 hover:border-[#D4AF37]/40 hover:bg-white hover:shadow-sm"
-                    }`}
-                  >
-                    {/* Active gold indicator */}
-                    {active && (
-                      <span className="absolute bottom-3 left-0 top-3 w-1 rounded-r-full bg-[#D4AF37]" />
-                    )}
-
-                    <Avatar
-                      name={testimonial.name}
-                      avatar={testimonial.avatar}
-                      size="small"
-                    />
-
-                    <div className="min-w-0 flex-1">
-                      <strong
-                        className={`block truncate text-sm font-semibold transition-colors ${
-                          active
-                            ? "text-white"
-                            : "text-[#071A35] group-hover:text-[#071A35]"
-                        }`}
-                      >
-                        {testimonial.name}
-                      </strong>
-
-                      <div className="mt-1">
-                        <RatingStars
-                          rating={testimonial.rating}
-                          size={12}
-                        />
-                      </div>
-                    </div>
-
-                    {active && (
-                      <ChevronRight
-                        size={16}
-                        className="shrink-0 text-[#D4AF37]"
-                      />
-                    )}
-                  </button>
-                );
-              })}
-            </div>
+        {canNavigate && (
+          <div className="mt-6 flex items-center justify-center gap-3">
+            <button type="button" onClick={() => setStart((value) => (value - 1 + reviews.length) % reviews.length)} aria-label="Previous customer reviews" className="flex h-10 w-10 items-center justify-center rounded-full border border-[#071A35]/15 bg-white text-[#071A35] transition hover:border-[#D4AF37] hover:bg-[#071A35] hover:text-[#D4AF37]">
+              <ChevronLeft size={18} />
+            </button>
+            <span className="min-w-16 text-center text-xs font-semibold tabular-nums text-[#071A35]/60">{start + 1}–{Math.min(start + 3, reviews.length)} of {reviews.length}</span>
+            <button type="button" onClick={() => setStart((value) => (value + 1) % reviews.length)} aria-label="Next customer reviews" className="flex h-10 w-10 items-center justify-center rounded-full border border-[#071A35]/15 bg-white text-[#071A35] transition hover:border-[#D4AF37] hover:bg-[#071A35] hover:text-[#D4AF37]">
+              <ChevronRight size={18} />
+            </button>
           </div>
+        )}
 
-          {/* =====================================================
-              MAIN REVIEW CARD
-          ===================================================== */}
-          <div className="min-w-0">
-            <AnimatePresence mode="wait" custom={direction}>
-              <motion.article
-                key={current}
-                custom={direction}
-                variants={variants}
-                initial="enter"
-                animate="center"
-                exit="exit"
-                transition={{
-                  duration: 0.4,
-                  ease: [0.4, 0, 0.2, 1],
-                }}
-                className="relative min-h-[370px] overflow-hidden rounded-[28px] border border-[#D4AF37]/20 bg-[#071A35] p-6 shadow-xl shadow-[#071A35]/10 sm:min-h-[390px] sm:p-8 md:p-10 lg:min-h-[420px] lg:p-12"
-              >
-                {/* Decorative gold glow */}
-                <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-[#D4AF37]/10 blur-3xl" />
-
-                {/* Decorative pattern */}
-                <div className="pointer-events-none absolute right-5 top-5 opacity-[0.08] sm:right-8 sm:top-8">
-                  <Quote
-                    size={130}
-                    strokeWidth={1}
-                    className="text-[#D4AF37]"
-                  />
-                </div>
-
-                {/* Top row */}
-                <div className="relative flex items-center justify-between gap-4">
-                  <div className="rounded-full border border-[#D4AF37]/30 bg-[#D4AF37]/10 px-3 py-1.5">
-                    <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#D4AF37]">
-                      Google Review
-                    </span>
-                  </div>
-
-                  <RatingStars rating={t.rating} size={17} />
-                </div>
-
-                {/* Review */}
-                <blockquote className="relative mt-8 max-w-3xl text-xl font-medium leading-[1.55] tracking-tight text-white sm:mt-9 sm:text-2xl sm:leading-[1.5] lg:text-[28px] lg:leading-[1.5]">
-                  <span className="text-[#D4AF37]">&ldquo;</span>
-                  {t.text}
-                  <span className="text-[#D4AF37]">&rdquo;</span>
-                </blockquote>
-
-                {/* Author */}
-                <div className="absolute bottom-6 left-6 right-6 flex items-center justify-between gap-4 sm:bottom-8 sm:left-8 sm:right-8 md:bottom-10 md:left-10 md:right-10 lg:bottom-12 lg:left-12 lg:right-12">
-                  <div className="flex min-w-0 items-center gap-3">
-                    <Avatar
-                      name={t.name}
-                      avatar={t.avatar}
-                      size="normal"
-                    />
-
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-bold text-white sm:text-base">
-                        {t.name}
-                      </p>
-
-                      <div className="mt-1 flex items-center gap-1.5">
-                        <CheckCircle2
-                          size={13}
-                          className="shrink-0 text-[#D4AF37]"
-                          strokeWidth={2.5}
-                        />
-
-                        <span className="text-xs text-white/55">
-                          Verified customer review
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Gold accent */}
-                  <div className="hidden h-10 w-px bg-[#D4AF37]/30 sm:block" />
-                </div>
-              </motion.article>
-            </AnimatePresence>
-
-            {/* ===================================================
-                CONTROLS
-            =================================================== */}
-            <div className="mt-5 flex items-center justify-between gap-4">
-              {/* Dots */}
-              <div className="flex items-center gap-2">
-                {testimonials.map((testimonial, i) => (
-                  <button
-                    key={testimonial.id}
-                    type="button"
-                    onClick={() => selectTestimonial(i)}
-                    aria-label={`View review from ${testimonial.name}`}
-                    aria-current={i === current ? "true" : undefined}
-                    className={`h-2 rounded-full transition-all duration-300 ${
-                      i === current
-                        ? "w-7 bg-[#D4AF37]"
-                        : "w-2 bg-[#071A35]/20 hover:bg-[#071A35]/40"
-                    }`}
-                  />
-                ))}
-              </div>
-
-              {/* Arrows */}
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => go(-1)}
-                  aria-label="Previous testimonial"
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-[#071A35]/10 bg-white text-[#071A35] shadow-sm transition-all duration-300 hover:border-[#D4AF37] hover:bg-[#071A35] hover:text-[#D4AF37] active:scale-95"
-                >
-                  <ChevronLeft size={18} />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => go(1)}
-                  aria-label="Next testimonial"
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-[#071A35]/10 bg-white text-[#071A35] shadow-sm transition-all duration-300 hover:border-[#D4AF37] hover:bg-[#071A35] hover:text-[#D4AF37] active:scale-95"
-                >
-                  <ChevronRight size={18} />
-                </button>
-              </div>
-            </div>
+        <div className={`mt-9 flex flex-col items-center justify-between gap-4 rounded-2xl border border-[#D4AF37]/25 bg-white/75 px-5 py-5 text-center sm:flex-row sm:px-7 sm:text-left ${compact ? "sm:mt-7" : "sm:mt-11"}`}>
+          <div>
+            <p className="text-sm font-bold text-[#071A35]">From everyday purchases to bulk orders</p>
+            <p className="mt-1 text-xs leading-5 text-gray-600">We appreciate every customer who chooses Vaishnavi Collections.</p>
           </div>
-        </motion.div>
-
-        {/* =========================================================
-            GOOGLE CTA
-        ========================================================= */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={inView ? { opacity: 1, y: 0 } : {}}
-          transition={{
-            duration: 0.6,
-            delay: 0.35,
-          }}
-          className="mt-10 flex justify-center sm:mt-12"
-        >
-          <a
-            href={GOOGLE_BUSINESS_PROFILE_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group inline-flex w-full items-center justify-center gap-2.5 rounded-xl bg-[#071A35] px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-[#071A35]/15 transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#102B50] hover:shadow-xl sm:w-auto sm:px-7"
-          >
-            <span>Read All Reviews on Google</span>
-
-            <ExternalLink
-              size={16}
-              className="text-[#D4AF37] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-            />
-          </a>
-        </motion.div>
-
-        <p className="mt-3 text-center text-[11px] text-gray-500">
-          See more customer experiences on our Google Business Profile
-        </p>
+          {googleUrl ? (
+            <a href={googleUrl} target="_blank" rel="noopener noreferrer" className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#071A35] px-5 py-3 text-xs font-semibold text-white transition hover:bg-[#102B50]">
+              Read our Google reviews <ExternalLink size={14} className="text-[#D4AF37]" />
+            </a>
+          ) : (
+            <span className="shrink-0 rounded-xl border border-[#D4AF37]/40 px-5 py-3 text-xs font-semibold text-[#071A35]">Thank you for your trust</span>
+          )}
+        </div>
       </div>
     </section>
   );
