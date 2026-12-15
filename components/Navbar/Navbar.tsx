@@ -60,7 +60,7 @@ const navLinks = [
       },
     ],
   },
-  { label: "Wholesale", href: "/handmade#custom-orders" },
+  { label: "Wholesale", href: "/wholesale" },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
 ];

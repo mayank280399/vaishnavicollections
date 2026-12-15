@@ -13,10 +13,16 @@ import type { Metadata } from "next";
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "Vaishnavi Collections | Shop Online & Wholesale Hair Accessories",
+  title: "Vaishnavi Collections | Online Shopping & Handmade Wholesale",
   description:
-    "Shop Laddu Gopal poshak, home décor, jewellery, beauty products and handmade hair accessories at Vaishnavi Collections. Retail shopping and wholesale enquiries welcome. Pan-India delivery.",
+    "Shop Laddu Gopal Ji poshak, home furnishings, jewellery, beauty essentials and handmade hair accessories at Vaishnavi Collections. Retail shopping, customized handmade wholesale and bulk enquiries welcome across India.",
+  keywords: ["Vaishnavi Collections", "handmade hair accessories wholesale", "scrunchies wholesale India", "hair bows manufacturer", "customized hair accessories", "Laddu Gopal poshak", "home furnishings", "online shopping India"],
   alternates: { canonical: "/" },
+  openGraph: {
+    title: "Vaishnavi Collections | Online Shopping & Handmade Wholesale",
+    description: "Shop everyday essentials and explore customized handmade hair accessories for retailers, boutiques and resellers across India.",
+    url: "/", siteName: "Vaishnavi Collections", type: "website",
+  },
 };
 
 export default async function Home() {

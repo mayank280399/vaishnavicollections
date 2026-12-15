@@ -414,6 +414,13 @@ export default async function Footer() {
                 </Link>
 
                 <Link
+                  href="/wholesale"
+                  className="text-sm text-white/55 transition-colors duration-200 hover:text-[#D4AF37]"
+                >
+                  Wholesale & Bulk Orders
+                </Link>
+
+                <Link
                   href="/contact"
                   className="text-sm text-white/55 transition-colors duration-200 hover:text-[#D4AF37]"
                 >
