@@ -1433,10 +1433,19 @@ export function ProductDialog({
             }
             attributes[key] = value;
           }
-          const name = Object.entries(attributes)
+          const weightGrams = attributes.weight_grams ? Number(attributes.weight_grams) : null;
+          const shippingWeightGrams = attributes.shipping_weight_grams ? Number(attributes.shipping_weight_grams) : null;
+          if ((weightGrams !== null && (!Number.isFinite(weightGrams) || weightGrams <= 0)) ||
+              (shippingWeightGrams !== null && (!Number.isFinite(shippingWeightGrams) || shippingWeightGrams <= 0))) {
+            throw new Error(`Variant weights in "${line}" must be positive numbers in grams.`);
+          }
+          const displayAttributes = Object.fromEntries(
+            Object.entries(attributes).filter(([key]) => key !== "weight_grams" && key !== "shipping_weight_grams")
+          );
+          const name = Object.entries(displayAttributes)
             .map(([key, value]) => `${key.replace(/_/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase())} ${value}`)
-            .join(" · ");
-          const variantValue = Object.values(attributes).join(" / ");
+            .join(" · ") || "Variant";
+          const variantValue = Object.values(displayAttributes).join(" / ") || name;
           return {
             product_id: productId,
             name,
@@ -1446,7 +1455,9 @@ export function ProductDialog({
             selling_price: sellingPrice === "" ? null : Number(sellingPrice),
             stock_quantity: 0,
             active: true,
-            attributes,
+            attributes: displayAttributes,
+            weight_grams: weightGrams,
+            shipping_weight_grams: shippingWeightGrams,
           };
         });
         const { error: variantInsertError } = await supabase
@@ -2083,7 +2094,7 @@ export function ProductDialog({
                 className="w-full rounded-md border bg-background px-3 py-2 text-sm"
               />
               <p className="text-xs text-muted-foreground">
-                Use comma-separated key=value attributes. Bedsheet examples: size=Single, design=Anokhi, color=Red. Create a separate line for each real size/design/color combination; similar prints should have distinct design names or codes (for example design=Floral-A and design=Floral-B). Do not create combinations you do not stock. New variants start at zero stock; receive stock through Purchases.
+                Use comma-separated key=value attributes. Examples: size=Single, design=Anokhi, color=Red. Optional shipping fields: weight_grams=80 and shipping_weight_grams=120 (grams per variant). Create a separate line for each real size/design/color combination; similar prints should have distinct design names or codes. Do not create combinations you do not stock. New variants start at zero stock; receive stock through Purchases.
               </p>
             </div>
           </section>
