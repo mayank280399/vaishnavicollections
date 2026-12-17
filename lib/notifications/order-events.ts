@@ -2,6 +2,7 @@ import "server-only";
 
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendPushNotification } from "@/lib/notifications/push-server";
+import { sendAdminNewOrderEmail, sendOrderPaymentEmails, sendCustomerOrderStatusEmail } from "@/lib/notifications/order-emails";
 
 type OrderSnapshot = {
   id: string;
@@ -105,6 +106,9 @@ export async function notifyStaffNewOrder(orderId: string) {
   const eventKey = `order:new:${order.id}`;
   const recipients = await getStaffIds();
 
+  // Email is best-effort; a provider outage must never block order processing.
+  try { await sendAdminNewOrderEmail(orderId); } catch (error) { console.error("New-order email failed:", error); }
+
   await Promise.all(
     recipients.map((userId) =>
       createOnce({
@@ -131,6 +135,7 @@ export async function notifyOrderPaymentReceived(orderId: string) {
   const body = `Payment for order ${orderNumber} has been verified successfully.`;
 
   const staffRecipients = await getStaffIds();
+  try { await sendOrderPaymentEmails(orderId); } catch (error) { console.error("Payment email notifications failed:", error); }
   await Promise.all([
     createOnce({
       userId: order.user_id,
@@ -194,6 +199,8 @@ export async function notifyCustomerOrderStatusChanged(orderId: string) {
 
   const message = labels[status];
   if (!message) return;
+
+  try { await sendCustomerOrderStatusEmail(orderId); } catch (error) { console.error("Order status email failed:", error); }
 
   await createOnce({
     userId: order.user_id,
