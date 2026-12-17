@@ -111,7 +111,7 @@ async function getAdminEmails() {
   const { data: profiles, error } = await admin
     .from("profiles")
     .select("id")
-    .in("role", ["ADMIN", "OWNER"]);
+    .in("role", ["ADMIN", "OWNER", "STAFF"]);
 
   if (error) {
     console.error("Order email admin lookup failed:", error.message);
