@@ -5,6 +5,7 @@ import Razorpay from "razorpay";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { notifyOrderPaymentReceived, notifyStaffNewOrder } from "@/lib/notifications/order-events";
+import { sendAdminNewOrderEmail, sendOrderPaymentEmails } from "@/lib/notifications/order-emails";
 
 function paymentMethodFor(method: string | undefined) {
   switch (String(method || "").toLowerCase()) {
@@ -297,6 +298,8 @@ export async function POST(request: Request) {
     try {
       await notifyStaffNewOrder(order.id);
       await notifyOrderPaymentReceived(order.id);
+      await sendAdminNewOrderEmail(order.id);
+      await sendOrderPaymentEmails(order.id);
     } catch (notificationError) {
       console.error("Post-payment order notification failed:", notificationError);
     }
