@@ -50,6 +50,18 @@ export type Product = {
   handling_time_days?: number | null;
   return_eligible?: boolean | null;
   shipping_notes?: string | null;
+  hsn_code?: string | null;
+  gst_rate?: number | null;
+  country_of_origin?: string | null;
+  manufacturer_details?: string | null;
+  brand?: string | null;
+  barcode?: string | null;
+  meta_description?: string | null;
+  reorder_level?: number | null;
+  preferred_supplier?: string | null;
+  supplier_sku?: string | null;
+  minimum_order_quantity?: number | null;
+  purchase_lead_time_days?: number | null;
   online_enabled: boolean | null;
   online_price: number | null;
   visibility:
