@@ -23,3 +23,21 @@ comment on column public.razorpay_checkout_intents.shipping_amount is 'Server-va
 comment on column public.razorpay_checkout_intents.shipping_quote is 'Server-calculated parcel dimensions and selected courier snapshot.';
 comment on column public.order_shipments.shiprocket_order_id is 'Shiprocket order ID returned after verified payment.';
 comment on column public.order_shipments.shiprocket_shipment_id is 'Shiprocket shipment ID used for AWB assignment.';
+
+
+create table if not exists public.shiprocket_shipping_quotes (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  delivery_postcode text not null,
+  cart_fingerprint text not null,
+  parcel jsonb not null,
+  couriers jsonb not null,
+  declared_value numeric(12,2) not null,
+  expires_at timestamptz not null default (now() + interval '15 minutes'),
+  consumed_at timestamptz,
+  created_at timestamptz not null default now()
+);
+create index if not exists idx_shiprocket_quotes_user_expiry
+  on public.shiprocket_shipping_quotes(user_id, expires_at desc);
+alter table public.shiprocket_shipping_quotes enable row level security;
+-- Quotes are read/written only by server routes using the service-role client.
