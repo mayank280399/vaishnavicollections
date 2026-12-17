@@ -1457,8 +1457,6 @@ export function ProductForm({
       }
 
       onSaved?.();
-
-      onSaved?.();
     } catch (err) {
       console.error(
         "Product save error:",
