@@ -9,17 +9,9 @@ import {
 
 import {
   Loader2,
-  Plus,
 } from "lucide-react";
 
 import { createClient } from "@/lib/supabase/client";
-
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -42,7 +34,7 @@ type Category = {
   active: boolean;
 };
 
-type Product = {
+export type ProductEditorProduct = {
   id: string;
   category_id: string | null;
   sku: string | null;
@@ -115,14 +107,11 @@ type ProductImageRow = {
   is_primary: boolean;
 };
 
-type ProductDialogProps = {
-  product?: Product | null;
+type ProductFormProps = {
+  product?: ProductEditorProduct | null;
   categories: Category[];
-
-  open?: boolean;
-  onOpenChange?: (open: boolean) => void;
-
   onSaved?: () => void;
+  onCancel?: () => void;
 };
 
 const PRODUCT_IMAGE_BUCKET =
@@ -142,13 +131,12 @@ const generateSlug = (
     .replace(/-+/g, "-");
 };
 
-export function ProductDialog({
+export function ProductForm({
   product = null,
   categories,
-  open: controlledOpen,
-  onOpenChange,
   onSaved,
-}: ProductDialogProps) {
+  onCancel,
+}: ProductFormProps) {
   const supabase = useMemo(
     () => createClient(),
     []
@@ -157,14 +145,7 @@ export function ProductDialog({
   const isEditMode =
     Boolean(product);
 
-  const isControlled =
-    controlledOpen !== undefined;
-
-  const [internalOpen, setInternalOpen] =
-    useState(false);
-
-  const open =
-    controlledOpen ?? internalOpen;
+  const open = true;
 
   const [saving, setSaving] =
     useState(false);
@@ -646,20 +627,6 @@ export function ProductDialog({
       setExistingVariants((data ?? []) as Array<{ id: string; name: string; variant_value: string | null; sku: string | null; stock_quantity: number | null; active: boolean | null; attributes: Record<string, string> | null }>);
     }
     setLoadingVariants(false);
-  }
-
-  function handleOpenChange(
-    value: boolean
-  ) {
-    if (!isControlled) {
-      setInternalOpen(value);
-    }
-
-    onOpenChange?.(value);
-
-    if (!value && !saving) {
-      resetForm();
-    }
   }
 
   function handleParentCategoryChange(
@@ -1490,8 +1457,6 @@ export function ProductDialog({
       }
 
       onSaved?.();
-
-      handleOpenChange(false);
     } catch (err) {
       console.error(
         "Product save error:",
@@ -1509,41 +1474,43 @@ export function ProductDialog({
   }
 
   return (
-    <Dialog
-      open={open}
-      onOpenChange={
-        handleOpenChange
-      }
-    >
-      {!isEditMode && (
-        <Button
-          type="button"
-          onClick={() =>
-            handleOpenChange(true)
-          }
-        >
-          <Plus className="mr-2 h-4 w-4" />
-          Add Product
+    <div className="mx-auto w-full max-w-7xl space-y-5 px-4 py-5 sm:px-6 sm:py-6 lg:px-8">
+      <div className="flex flex-col gap-3 border-b pb-5 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p className="text-sm font-medium text-[#B89432]">PRODUCT CATALOGUE</p>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[#0f1f3d]">
+            {isEditMode ? "Edit Product" : "Add New Product"}
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Manage product information, images, pricing, inventory and shipping details.
+          </p>
+        </div>
+        <Button type="button" variant="outline" onClick={onCancel}>
+          Back to Products
         </Button>
-      )}
+      </div>
 
-      <DialogContent className="max-h-[90vh] overflow-y-auto bg-white sm:max-w-2xl">
-        <DialogHeader>
-          <DialogTitle>
-            {isEditMode
-              ? "Edit Product"
-              : "Add Product"}
-          </DialogTitle>
-        </DialogHeader>
+      <nav aria-label="Product form sections" className="sticky top-0 z-20 -mx-4 border-b bg-background/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-xl sm:border sm:px-3">
+        <div className="flex gap-2 overflow-x-auto pb-1">
+          {[
+            ["basic", "Basic"],
+            ["images", "Images"],
+            ["pricing", "Pricing & Tax"],
+            ["inventory", "Inventory & Variants"],
+            ["shipping", "Shipping"],
+            ["publishing", "Publishing"],
+          ].map(([id, label]) => (
+            <a key={id} href={`#${id}`} className="shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:border-[#D4AF37] hover:bg-[#D4AF37]/10 hover:text-[#0f1f3d]">
+              {label}
+            </a>
+          ))}
+        </div>
+      </nav>
 
-        <form
-          onSubmit={
-            handleSubmit
-          }
-          className="space-y-6"
-        >
+      <form onSubmit={handleSubmit} className="space-y-6">
+        <div className="space-y-8 rounded-xl border bg-card p-4 shadow-sm sm:p-6 lg:p-8">
           {/* BASIC INFORMATION */}
-          <section className="space-y-4">
+          <section id="basic" className="space-y-4">
             <div>
               <h3 className="font-medium">
                 Basic Information
@@ -1776,7 +1743,7 @@ export function ProductDialog({
           </section>
 
           {/* IMAGES */}
-          <section className="border-t pt-5">
+          <section id="images" className="border-t pt-5">
             {loadingImages ? (
               <div className="flex items-center justify-center py-10 text-sm text-muted-foreground">
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -1804,7 +1771,7 @@ export function ProductDialog({
           </section>
 
           {/* SHIPPING & RETURNS */}
-          <section className="space-y-4 border-t pt-5">
+          <section id="shipping" className="space-y-4 border-t pt-5">
             <div>
               <h3 className="font-medium">Shipping & Returns</h3>
               <p className="text-sm text-muted-foreground">
@@ -1888,7 +1855,7 @@ export function ProductDialog({
           </section>
 
           {/* PRICING */}
-          <section className="space-y-4 border-t pt-5">
+          <section id="pricing" className="space-y-4 border-t pt-5">
             <div>
               <h3 className="font-medium">
                 Pricing
@@ -2100,7 +2067,7 @@ export function ProductDialog({
           </section>
 
           {/* INVENTORY */}
-          <section className="space-y-4 border-t pt-5">
+          <section id="inventory" className="space-y-4 border-t pt-5">
             <div>
               <h3 className="font-medium">
                 Inventory
@@ -2324,7 +2291,7 @@ export function ProductDialog({
           </section>
 
           {/* VISIBILITY */}
-          <section className="space-y-2 border-t pt-5">
+          <section id="publishing" className="space-y-2 border-t pt-5">
             <Label>
               Visibility
             </Label>
@@ -2369,11 +2336,7 @@ export function ProductDialog({
             <Button
               type="button"
               variant="outline"
-              onClick={() =>
-                handleOpenChange(
-                  false
-                )
-              }
+              onClick={onCancel}
               disabled={saving}
             >
               Cancel
@@ -2395,8 +2358,8 @@ export function ProductDialog({
                 : "Save Product"}
             </Button>
           </div>
-        </form>
-      </DialogContent>
-    </Dialog>
+        </div>
+      </form>
+    </div>
   );
 }
