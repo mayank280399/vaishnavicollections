@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { createClient } from "@/lib/supabase/server";
 import { notifyCustomerOrderStatusChanged } from "@/lib/notifications/order-events";
+import { sendCustomerOrderStatusEmail } from "@/lib/notifications/order-emails";
 
 export const dynamic = "force-dynamic";
 
@@ -43,6 +44,7 @@ export async function POST(request: Request) {
     }
 
     await notifyCustomerOrderStatusChanged(body.orderId.trim());
+    await sendCustomerOrderStatusEmail(body.orderId.trim());
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error("Order status notification failed:", error);
