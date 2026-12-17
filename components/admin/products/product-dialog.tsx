@@ -1793,13 +1793,13 @@ export function ProductForm({
             </div>
 
             <div>
-              <Label>Package dimensions (cm)</Label>
+              <Label>Packed parcel dimensions (cm)</Label>
               <div className="mt-2 grid grid-cols-3 gap-3">
-                <Input aria-label="Package length in centimetres" type="number" min="0" step="0.1" value={packageLengthCm} onChange={(e) => setPackageLengthCm(e.target.value)} placeholder="Length" />
-                <Input aria-label="Package width in centimetres" type="number" min="0" step="0.1" value={packageWidthCm} onChange={(e) => setPackageWidthCm(e.target.value)} placeholder="Width" />
-                <Input aria-label="Package height in centimetres" type="number" min="0" step="0.1" value={packageHeightCm} onChange={(e) => setPackageHeightCm(e.target.value)} placeholder="Height" />
+                <Input aria-label="Packed parcel length in centimetres" type="number" min="0" step="0.1" value={packageLengthCm} onChange={(e) => setPackageLengthCm(e.target.value)} placeholder="Length" />
+                <Input aria-label="Packed parcel width in centimetres" type="number" min="0" step="0.1" value={packageWidthCm} onChange={(e) => setPackageWidthCm(e.target.value)} placeholder="Width" />
+                <Input aria-label="Packed parcel height in centimetres" type="number" min="0" step="0.1" value={packageHeightCm} onChange={(e) => setPackageHeightCm(e.target.value)} placeholder="Height" />
               </div>
-              <p className="mt-1 text-xs text-muted-foreground">Optional for now; keep all three dimensions in centimetres.</p>
+              <p className="mt-1 text-xs text-muted-foreground">Measure the parcel after packing. Enter all three dimensions in centimetres.</p>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
