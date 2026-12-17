@@ -77,6 +77,18 @@ type Product = {
   handling_time_days?: number | null;
   return_eligible?: boolean | null;
   shipping_notes?: string | null;
+  hsn_code?: string | null;
+  gst_rate?: number | null;
+  country_of_origin?: string | null;
+  manufacturer_details?: string | null;
+  brand?: string | null;
+  barcode?: string | null;
+  meta_description?: string | null;
+  reorder_level?: number | null;
+  preferred_supplier?: string | null;
+  supplier_sku?: string | null;
+  minimum_order_quantity?: number | null;
+  purchase_lead_time_days?: number | null;
   visibility:
     | "DRAFT"
     | "PUBLISHED"
@@ -211,6 +223,18 @@ export function ProductDialog({
   const [handlingTimeDays, setHandlingTimeDays] = useState("2");
   const [returnEligible, setReturnEligible] = useState(true);
   const [shippingNotes, setShippingNotes] = useState("");
+  const [hsnCode, setHsnCode] = useState("");
+  const [gstRate, setGstRate] = useState("");
+  const [countryOfOrigin, setCountryOfOrigin] = useState("India");
+  const [manufacturerDetails, setManufacturerDetails] = useState("");
+  const [brand, setBrand] = useState("");
+  const [barcode, setBarcode] = useState("");
+  const [metaDescription, setMetaDescription] = useState("");
+  const [reorderLevel, setReorderLevel] = useState("");
+  const [preferredSupplier, setPreferredSupplier] = useState("");
+  const [supplierSku, setSupplierSku] = useState("");
+  const [minimumOrderQuantity, setMinimumOrderQuantity] = useState("");
+  const [purchaseLeadTimeDays, setPurchaseLeadTimeDays] = useState("");
 
   // Blank means "leave existing product unit configuration untouched".
   // New products start with Piece as the inventory base unit.
@@ -306,6 +330,9 @@ export function ProductDialog({
     setHandlingTimeDays("2");
     setReturnEligible(true);
     setShippingNotes("");
+    setHsnCode(""); setGstRate(""); setCountryOfOrigin("India"); setManufacturerDetails("");
+    setBrand(""); setBarcode(""); setMetaDescription(""); setReorderLevel("");
+    setPreferredSupplier(""); setSupplierSku(""); setMinimumOrderQuantity(""); setPurchaseLeadTimeDays("");
 
     setBaseUnitCode("piece");
     setBaseUnitLabel("Piece");
@@ -529,6 +556,13 @@ export function ProductDialog({
     setHandlingTimeDays(product.handling_time_days != null ? String(product.handling_time_days) : "2");
     setReturnEligible(product.return_eligible ?? true);
     setShippingNotes(product.shipping_notes ?? "");
+    setHsnCode(product.hsn_code ?? ""); setGstRate(product.gst_rate != null ? String(product.gst_rate) : "");
+    setCountryOfOrigin(product.country_of_origin ?? "India"); setManufacturerDetails(product.manufacturer_details ?? "");
+    setBrand(product.brand ?? ""); setBarcode(product.barcode ?? ""); setMetaDescription(product.meta_description ?? "");
+    setReorderLevel(product.reorder_level != null ? String(product.reorder_level) : "");
+    setPreferredSupplier(product.preferred_supplier ?? ""); setSupplierSku(product.supplier_sku ?? "");
+    setMinimumOrderQuantity(product.minimum_order_quantity != null ? String(product.minimum_order_quantity) : "");
+    setPurchaseLeadTimeDays(product.purchase_lead_time_days != null ? String(product.purchase_lead_time_days) : "");
 
     setBaseUnitCode(product.base_unit_code ?? "");
     setBaseUnitLabel(product.base_unit_label ?? "");
@@ -1287,6 +1321,18 @@ export function ProductDialog({
         handling_time_days: Number(handlingTimeDays),
         return_eligible: returnEligible,
         shipping_notes: shippingNotes.trim() || null,
+        hsn_code: hsnCode.trim() || null,
+        gst_rate: gstRate === "" ? null : Number(gstRate),
+        country_of_origin: countryOfOrigin.trim() || null,
+        manufacturer_details: manufacturerDetails.trim() || null,
+        brand: brand.trim() || null,
+        barcode: barcode.trim() || null,
+        meta_description: metaDescription.trim() || null,
+        reorder_level: reorderLevel === "" ? null : Number(reorderLevel),
+        preferred_supplier: preferredSupplier.trim() || null,
+        supplier_sku: supplierSku.trim() || null,
+        minimum_order_quantity: minimumOrderQuantity === "" ? null : Number(minimumOrderQuantity),
+        purchase_lead_time_days: purchaseLeadTimeDays === "" ? null : Number(purchaseLeadTimeDays),
 
         online_enabled:
           onlineEnabled,
@@ -1800,6 +1846,33 @@ export function ProductDialog({
             <div className="space-y-2">
               <Label htmlFor="shipping-notes">Packing / shipping notes</Label>
               <textarea id="shipping-notes" rows={2} value={shippingNotes} onChange={(e) => setShippingNotes(e.target.value)} placeholder="e.g. Keep away from moisture; pack in a rigid box." className="w-full rounded-md border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring" />
+            </div>
+          </section>
+
+          {/* TAX, SUPPLIER & SEARCH METADATA */}
+          <section className="space-y-4 border-t pt-5">
+            <div>
+              <h3 className="font-medium">Tax, Supplier & Search Details</h3>
+              <p className="text-sm text-muted-foreground">Optional catalogue and compliance information. These fields do not change tax calculations or supplier workflows by themselves.</p>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2"><Label htmlFor="brand">Brand</Label><Input id="brand" value={brand} onChange={(e) => setBrand(e.target.value)} placeholder="Brand / label" /></div>
+              <div className="space-y-2"><Label htmlFor="barcode">Barcode / GTIN</Label><Input id="barcode" value={barcode} onChange={(e) => setBarcode(e.target.value)} placeholder="EAN / UPC / internal barcode" /></div>
+              <div className="space-y-2"><Label htmlFor="hsn-code">HSN code</Label><Input id="hsn-code" value={hsnCode} onChange={(e) => setHsnCode(e.target.value)} placeholder="HSN classification" /></div>
+              <div className="space-y-2"><Label htmlFor="gst-rate">GST rate (%)</Label><Input id="gst-rate" type="number" min="0" max="100" step="0.01" value={gstRate} onChange={(e) => setGstRate(e.target.value)} placeholder="Optional" /></div>
+              <div className="space-y-2"><Label htmlFor="origin">Country of origin</Label><Input id="origin" value={countryOfOrigin} onChange={(e) => setCountryOfOrigin(e.target.value)} /></div>
+              <div className="space-y-2"><Label htmlFor="manufacturer">Manufacturer / packer details</Label><Input id="manufacturer" value={manufacturerDetails} onChange={(e) => setManufacturerDetails(e.target.value)} placeholder="Name and address" /></div>
+            </div>
+            <div className="space-y-2"><Label htmlFor="meta-description">SEO meta description</Label><textarea id="meta-description" rows={2} maxLength={320} value={metaDescription} onChange={(e) => setMetaDescription(e.target.value)} className="w-full rounded-md border bg-background px-3 py-2 text-sm" placeholder="Search-result description..." /></div>
+            <div className="border-t pt-4">
+              <h4 className="text-sm font-medium">Supplier & Stock Planning</h4>
+              <div className="mt-3 grid gap-4 sm:grid-cols-2">
+                <div className="space-y-2"><Label htmlFor="reorder-level">Reorder alert level</Label><Input id="reorder-level" type="number" min="0" step="0.001" value={reorderLevel} onChange={(e) => setReorderLevel(e.target.value)} placeholder="Base units" /></div>
+                <div className="space-y-2"><Label htmlFor="preferred-supplier">Preferred supplier</Label><Input id="preferred-supplier" value={preferredSupplier} onChange={(e) => setPreferredSupplier(e.target.value)} /></div>
+                <div className="space-y-2"><Label htmlFor="supplier-sku">Supplier SKU</Label><Input id="supplier-sku" value={supplierSku} onChange={(e) => setSupplierSku(e.target.value)} /></div>
+                <div className="space-y-2"><Label htmlFor="minimum-order-quantity">Minimum purchase quantity</Label><Input id="minimum-order-quantity" type="number" min="0" step="0.001" value={minimumOrderQuantity} onChange={(e) => setMinimumOrderQuantity(e.target.value)} /></div>
+                <div className="space-y-2"><Label htmlFor="purchase-lead-time">Supplier lead time (days)</Label><Input id="purchase-lead-time" type="number" min="0" max="365" step="1" value={purchaseLeadTimeDays} onChange={(e) => setPurchaseLeadTimeDays(e.target.value)} /></div>
+              </div>
             </div>
           </section>
 
