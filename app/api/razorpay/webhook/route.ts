@@ -4,6 +4,7 @@ import Razorpay from "razorpay";
 
 import { createAdminClient } from "@/lib/supabase/admin";
 import { notifyOrderPaymentReceived } from "@/lib/notifications/order-events";
+import { sendOrderPaymentEmails } from "@/lib/notifications/order-emails";
 
 function paymentMethodFor(method: string | undefined) {
   switch (String(method || "").toLowerCase()) {
@@ -173,6 +174,7 @@ export async function POST(request: Request) {
     if (updated) {
       try {
         await notifyOrderPaymentReceived(order.id);
+        await sendOrderPaymentEmails(order.id);
       } catch (notificationError) {
         console.error("Webhook payment notification failed:", notificationError);
       }
