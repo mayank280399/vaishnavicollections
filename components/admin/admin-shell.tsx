@@ -406,104 +406,66 @@ export function AdminShell({ children, userEmail }: AdminShellProps) {
 
   return (
     <div className="min-h-screen w-full overflow-x-hidden bg-background">
-      {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 bg-brand-navy lg:flex lg:flex-col">
-        <div className="flex h-16 items-center border-b border-white/10 px-6">
-          <Link href="/admin" className="flex items-center gap-3">
-            <Image
-              src="/vc_white_logo.png"
-              alt="Vaishnavi Collections"
-              width={240}
-              height={140}
-              priority
-            />
-          </Link>
-        </div>
-
-        <nav
-          aria-label="Admin navigation"
-          className="flex-1 space-y-1 overflow-y-auto p-4"
-        >
-          {renderNavigation()}
-        </nav>
-
-        <div className="border-t border-white/10 p-4">
-          <div ref={desktopProfileRef} className="relative">
-            <button
-              type="button"
-              onClick={() => setProfileOpen((open) => !open)}
-              className="flex w-full items-center gap-3 rounded-xl p-2 text-left transition-colors hover:bg-white/5"
-              aria-expanded={profileOpen}
-              aria-label="Open profile menu"
+      {/* Desktop navigation drawer */}
+      {mobileMenuOpen && (
+        <div className="fixed inset-0 z-50 hidden lg:block">
+          <button
+            type="button"
+            aria-label="Close admin navigation"
+            className="absolute inset-0 bg-slate-950/45 backdrop-blur-[2px]"
+            onClick={() => setMobileMenuOpen(false)}
+          />
+          <aside
+            id="admin-navigation-drawer"
+            className="absolute inset-y-0 left-0 flex w-[min(20rem,88vw)] flex-col border-r border-white/10 bg-brand-navy shadow-2xl"
+          >
+            <div className="flex h-16 items-center justify-between border-b border-white/10 px-6">
+              <Link href="/admin" className="flex items-center gap-3">
+                <Image
+                  src="/vc_white_logo.png"
+                  alt="Vaishnavi Collections"
+                  width={220}
+                  height={100}
+                  priority
+                />
+              </Link>
+              <button
+                type="button"
+                aria-label="Close navigation"
+                onClick={() => setMobileMenuOpen(false)}
+                className="rounded-lg p-2 text-brand-gold transition-colors hover:bg-white/5 hover:text-brand-white"
+              >
+                <X className="size-5" />
+              </button>
+            </div>
+            <nav
+              aria-label="Desktop admin navigation"
+              className="flex-1 space-y-1 overflow-y-auto p-4"
             >
-              <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-gold text-sm font-bold text-brand-navy">
-                {avatarLetter}
-              </div>
-
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold text-brand-white">
-                  {displayName}
-                </p>
-                <p className="truncate text-xs text-white/50">{userEmail}</p>
-              </div>
-
-              <ChevronDown
-                className={[
-                  "size-4 shrink-0 text-brand-gold transition-transform",
-                  profileOpen ? "rotate-180" : "",
-                ].join(" ")}
-              />
-            </button>
-
-            {profileOpen && (
-              <div className="absolute bottom-[calc(100%+10px)] left-0 w-72 overflow-hidden rounded-2xl border border-white/10 bg-brand-navy shadow-2xl">
-                <div className="border-b border-white/10 p-4">
-                  <div className="flex items-center gap-3">
-                    <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-brand-gold text-base font-bold text-brand-navy">
-                      {avatarLetter}
-                    </div>
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-brand-white">
-                        {displayName}
-                      </p>
-                      <p className="truncate text-xs text-white/50">
-                        {userEmail}
-                      </p>
-                    </div>
-                  </div>
+              {renderNavigation(true)}
+            </nav>
+            <div className="border-t border-white/10 p-4">
+              <div className="mb-3 flex items-center gap-3 px-2">
+                <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-gold text-sm font-bold text-brand-navy">
+                  {avatarLetter}
                 </div>
-
-                <div className="p-3">
-                  <div className="rounded-xl bg-white/5 p-3">
-                    <div className="flex items-center gap-3">
-                      <div className="flex size-9 items-center justify-center rounded-lg bg-white/10">
-                        <ShieldCheck className="size-4 text-brand-gold" />
-                      </div>
-                      <div>
-                        <p className="text-[11px] text-white/50">Role</p>
-                        <p className="mt-0.5 text-sm font-semibold text-brand-white">
-                          {role}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="border-t border-white/10 p-3">
-                  <button
-                    type="button"
-                    onClick={handleLogout}
-                    className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-brand-gold transition-colors hover:bg-white/5 hover:text-brand-white"
-                  >
-                    <LogOut className="size-4" />
-                    Logout
-                  </button>
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold text-brand-white">{displayName}</p>
+                  <p className="truncate text-xs text-white/50">{role}</p>
                 </div>
               </div>
-            )}
-          </div>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-brand-gold transition-colors hover:bg-white/5 hover:text-brand-white"
+              >
+                <LogOut className="size-4" />
+                Logout
+              </button>
+            </div>
+          </aside>
         </div>
-      </aside>
+      )}
 
       {/* Mobile drawer */}
       {mobileMenuOpen && (
@@ -579,8 +541,11 @@ export function AdminShell({ children, userEmail }: AdminShellProps) {
           <button
             type="button"
             onClick={() => setMobileMenuOpen(true)}
-            className="rounded-xl p-2 text-brand-gold transition-colors hover:bg-white/5 hover:text-brand-white lg:hidden"
-            aria-label="Open navigation"
+            className="rounded-xl p-2 text-brand-gold transition-colors hover:bg-white/5 hover:text-brand-white"
+            aria-label="Open admin navigation"
+            aria-controls="admin-navigation-drawer"
+            aria-expanded={mobileMenuOpen}
+            title="Open navigation"
           >
             <Menu className="size-6" />
           </button>
