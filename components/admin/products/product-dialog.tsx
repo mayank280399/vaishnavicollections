@@ -1786,9 +1786,9 @@ export function ProductForm({
                 <p className="text-xs text-muted-foreground">Product only, excluding packaging.</p>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="shipping-weight-grams">Packed shipping weight (grams)</Label>
+                <Label htmlFor="shipping-weight-grams">Packed parcel weight (grams)</Label>
                 <Input id="shipping-weight-grams" type="number" min="0" step="1" value={shippingWeightGrams} onChange={(e) => setShippingWeightGrams(e.target.value)} placeholder="e.g. 120" />
-                <p className="text-xs text-muted-foreground">Product plus its packaging; used as the shipping weight per unit.</p>
+                <p className="text-xs text-muted-foreground">Total weight of the packed parcel, including protective and outer packaging.</p>
               </div>
             </div>
 
