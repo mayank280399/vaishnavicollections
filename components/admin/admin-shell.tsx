@@ -550,14 +550,15 @@ export function AdminShell({ children, userEmail }: AdminShellProps) {
             <Menu className="size-6" />
           </button>
 
-          <div className="lg:hidden">
+          <Link href="/admin" className="flex min-w-0 items-center">
             <Image
               src="/vc_white_logo.png"
               alt="Vaishnavi Collections"
-              width={200}
-              height={80}
+              width={170}
+              height={68}
+              className="h-auto max-h-10 w-auto object-contain"
             />
-          </div>
+          </Link>
 
           <div className="relative ml-auto flex items-center gap-2 sm:gap-3">
             <NotificationBell variant="admin" />
