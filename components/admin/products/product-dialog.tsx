@@ -1775,7 +1775,7 @@ export function ProductForm({
             <div>
               <h3 className="font-medium">Shipping & Returns</h3>
               <p className="text-sm text-muted-foreground">
-                Enter the product and packed weights. Shipping weight should include the packaging used for one sellable unit.
+                Enter the final parcel measurements after the product is packed. These values will be used for the future Shiprocket integration.
               </p>
             </div>
 
