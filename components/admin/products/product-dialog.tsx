@@ -67,6 +67,16 @@ type Product = {
   }> | null;
   online_enabled: boolean | null;
   online_price: number | null;
+  weight_grams?: number | null;
+  shipping_weight_grams?: number | null;
+  package_length_cm?: number | null;
+  package_width_cm?: number | null;
+  package_height_cm?: number | null;
+  is_fragile?: boolean | null;
+  requires_special_packaging?: boolean | null;
+  handling_time_days?: number | null;
+  return_eligible?: boolean | null;
+  shipping_notes?: string | null;
   visibility:
     | "DRAFT"
     | "PUBLISHED"
@@ -190,6 +200,18 @@ export function ProductDialog({
   const [stockQuantity, setStockQuantity] =
     useState("");
 
+  // Shipping is stored in grams and centimetres to avoid unit ambiguity.
+  const [weightGrams, setWeightGrams] = useState("");
+  const [shippingWeightGrams, setShippingWeightGrams] = useState("");
+  const [packageLengthCm, setPackageLengthCm] = useState("");
+  const [packageWidthCm, setPackageWidthCm] = useState("");
+  const [packageHeightCm, setPackageHeightCm] = useState("");
+  const [isFragile, setIsFragile] = useState(false);
+  const [requiresSpecialPackaging, setRequiresSpecialPackaging] = useState(false);
+  const [handlingTimeDays, setHandlingTimeDays] = useState("2");
+  const [returnEligible, setReturnEligible] = useState(true);
+  const [shippingNotes, setShippingNotes] = useState("");
+
   // Blank means "leave existing product unit configuration untouched".
   // New products start with Piece as the inventory base unit.
   const [baseUnitCode, setBaseUnitCode] = useState("piece");
@@ -274,6 +296,16 @@ export function ProductDialog({
     setSellingPrice("");
     setOnlinePrice("");
     setStockQuantity("");
+    setWeightGrams("");
+    setShippingWeightGrams("");
+    setPackageLengthCm("");
+    setPackageWidthCm("");
+    setPackageHeightCm("");
+    setIsFragile(false);
+    setRequiresSpecialPackaging(false);
+    setHandlingTimeDays("2");
+    setReturnEligible(true);
+    setShippingNotes("");
 
     setBaseUnitCode("piece");
     setBaseUnitLabel("Piece");
@@ -486,6 +518,17 @@ export function ProductDialog({
           )
         : ""
     );
+
+    setWeightGrams(product.weight_grams != null ? String(product.weight_grams) : "");
+    setShippingWeightGrams(product.shipping_weight_grams != null ? String(product.shipping_weight_grams) : "");
+    setPackageLengthCm(product.package_length_cm != null ? String(product.package_length_cm) : "");
+    setPackageWidthCm(product.package_width_cm != null ? String(product.package_width_cm) : "");
+    setPackageHeightCm(product.package_height_cm != null ? String(product.package_height_cm) : "");
+    setIsFragile(Boolean(product.is_fragile));
+    setRequiresSpecialPackaging(Boolean(product.requires_special_packaging));
+    setHandlingTimeDays(product.handling_time_days != null ? String(product.handling_time_days) : "2");
+    setReturnEligible(product.return_eligible ?? true);
+    setShippingNotes(product.shipping_notes ?? "");
 
     setBaseUnitCode(product.base_unit_code ?? "");
     setBaseUnitLabel(product.base_unit_label ?? "");
@@ -1111,6 +1154,24 @@ export function ProductDialog({
       return;
     }
 
+    const optionalShippingNumbers = [
+      ["Product weight", weightGrams],
+      ["Packed shipping weight", shippingWeightGrams],
+      ["Package length", packageLengthCm],
+      ["Package width", packageWidthCm],
+      ["Package height", packageHeightCm],
+    ] as const;
+    for (const [label, raw] of optionalShippingNumbers) {
+      if (raw !== "" && (!Number.isFinite(Number(raw)) || Number(raw) <= 0)) {
+        setError(`${label} must be a number greater than zero.`);
+        return;
+      }
+    }
+    if (!Number.isInteger(Number(handlingTimeDays)) || Number(handlingTimeDays) < 0 || Number(handlingTimeDays) > 90) {
+      setError("Dispatch preparation time must be between 0 and 90 days.");
+      return;
+    }
+
     const parsedConversions: Array<{
       code: string;
       label: string;
@@ -1215,6 +1276,17 @@ export function ProductDialog({
           Number(
             stockQuantity || 0
           ),
+
+        weight_grams: weightGrams === "" ? null : Number(weightGrams),
+        shipping_weight_grams: shippingWeightGrams === "" ? null : Number(shippingWeightGrams),
+        package_length_cm: packageLengthCm === "" ? null : Number(packageLengthCm),
+        package_width_cm: packageWidthCm === "" ? null : Number(packageWidthCm),
+        package_height_cm: packageHeightCm === "" ? null : Number(packageHeightCm),
+        is_fragile: isFragile,
+        requires_special_packaging: requiresSpecialPackaging,
+        handling_time_days: Number(handlingTimeDays),
+        return_eligible: returnEligible,
+        shipping_notes: shippingNotes.trim() || null,
 
         online_enabled:
           onlineEnabled,
@@ -1672,6 +1744,63 @@ export function ProductDialog({
                 disabled={saving}
               />
             )}
+          </section>
+
+          {/* SHIPPING & RETURNS */}
+          <section className="space-y-4 border-t pt-5">
+            <div>
+              <h3 className="font-medium">Shipping & Returns</h3>
+              <p className="text-sm text-muted-foreground">
+                Enter the product and packed weights. Shipping weight should include the packaging used for one sellable unit.
+              </p>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="weight-grams">Product weight (grams)</Label>
+                <Input id="weight-grams" type="number" min="0" step="1" value={weightGrams} onChange={(e) => setWeightGrams(e.target.value)} placeholder="e.g. 80" />
+                <p className="text-xs text-muted-foreground">Product only, excluding packaging.</p>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="shipping-weight-grams">Packed shipping weight (grams)</Label>
+                <Input id="shipping-weight-grams" type="number" min="0" step="1" value={shippingWeightGrams} onChange={(e) => setShippingWeightGrams(e.target.value)} placeholder="e.g. 120" />
+                <p className="text-xs text-muted-foreground">Product plus its packaging; used as the shipping weight per unit.</p>
+              </div>
+            </div>
+
+            <div>
+              <Label>Package dimensions (cm)</Label>
+              <div className="mt-2 grid grid-cols-3 gap-3">
+                <Input aria-label="Package length in centimetres" type="number" min="0" step="0.1" value={packageLengthCm} onChange={(e) => setPackageLengthCm(e.target.value)} placeholder="Length" />
+                <Input aria-label="Package width in centimetres" type="number" min="0" step="0.1" value={packageWidthCm} onChange={(e) => setPackageWidthCm(e.target.value)} placeholder="Width" />
+                <Input aria-label="Package height in centimetres" type="number" min="0" step="0.1" value={packageHeightCm} onChange={(e) => setPackageHeightCm(e.target.value)} placeholder="Height" />
+              </div>
+              <p className="mt-1 text-xs text-muted-foreground">Optional for now; keep all three dimensions in centimetres.</p>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="handling-time-days">Dispatch preparation time (days)</Label>
+                <Input id="handling-time-days" type="number" min="0" max="90" step="1" value={handlingTimeDays} onChange={(e) => setHandlingTimeDays(e.target.value)} />
+              </div>
+              <label className="flex items-center gap-3 rounded-lg border p-3 text-sm">
+                <input type="checkbox" checked={isFragile} onChange={(e) => setIsFragile(e.target.checked)} />
+                Fragile product
+              </label>
+              <label className="flex items-center gap-3 rounded-lg border p-3 text-sm">
+                <input type="checkbox" checked={requiresSpecialPackaging} onChange={(e) => setRequiresSpecialPackaging(e.target.checked)} />
+                Requires special packaging
+              </label>
+              <label className="flex items-center gap-3 rounded-lg border p-3 text-sm">
+                <input type="checkbox" checked={returnEligible} onChange={(e) => setReturnEligible(e.target.checked)} />
+                Eligible for return (subject to VC return policy)
+              </label>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="shipping-notes">Packing / shipping notes</Label>
+              <textarea id="shipping-notes" rows={2} value={shippingNotes} onChange={(e) => setShippingNotes(e.target.value)} placeholder="e.g. Keep away from moisture; pack in a rigid box." className="w-full rounded-md border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring" />
+            </div>
           </section>
 
           {/* PRICING */}
