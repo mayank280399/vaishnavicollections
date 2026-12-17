@@ -536,7 +536,7 @@ export function AdminShell({ children, userEmail }: AdminShellProps) {
       )}
 
       {/* Main area */}
-      <div className="min-w-0 lg:pl-64">
+      <div className="min-w-0">
         <header className="sticky top-0 z-40 flex h-16 w-full items-center justify-between border-b border-white/10 bg-brand-navy px-4 sm:px-5 lg:px-8">
           <button
             type="button"
