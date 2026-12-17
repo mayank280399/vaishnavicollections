@@ -1,5 +1,7 @@
+import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { getCourierOptions, type ShippingPackage } from "@/lib/shiprocket/client";
 
 export const runtime = "nodejs";
@@ -76,7 +78,16 @@ export async function POST(request: Request) {
       heightCm: Math.max(1, Math.ceil(packedHeight + 2)),
     };
     const couriers = await getCourierOptions({ deliveryPostcode: postalCode, declaredValue, parcel });
-    return NextResponse.json({ success: true, pickupPostcode: process.env.SHIPROCKET_PICKUP_PIN || "110045", parcel, couriers });
+    if (!couriers.length) return NextResponse.json({ success: false, error: "No prepaid courier services are available for this PIN code and parcel." }, { status: 422 });
+    const cartFingerprint = createHash("sha256").update([...quantities.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([id, qty]) => `${id}:${qty}`).join("|")).digest("hex");
+    const admin = createAdminClient();
+    const { data: quote, error: quoteError } = await admin.from("shiprocket_shipping_quotes").insert({
+      user_id: user.id, delivery_postcode: postalCode, cart_fingerprint: cartFingerprint,
+      parcel, couriers, declared_value: declaredValue,
+      expires_at: new Date(Date.now() + 15 * 60 * 1000).toISOString(),
+    }).select("id,expires_at").single();
+    if (quoteError || !quote) throw new Error("Unable to save the delivery quote. Please retry.");
+    return NextResponse.json({ success: true, quoteId: quote.id, expiresAt: quote.expires_at, pickupPostcode: process.env.SHIPROCKET_PICKUP_PIN || "110045", parcel, couriers });
   } catch (error) {
     console.error("Shiprocket shipping quote failed:", error);
     return NextResponse.json({ success: false, error: error instanceof Error ? error.message : "Unable to calculate delivery options right now." }, { status: 502 });
