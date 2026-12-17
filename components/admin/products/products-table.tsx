@@ -40,6 +40,16 @@ export type Product = {
   selling_price: number | null;
   cost_price: number | null;
   stock_quantity: number | null;
+  weight_grams?: number | null;
+  shipping_weight_grams?: number | null;
+  package_length_cm?: number | null;
+  package_width_cm?: number | null;
+  package_height_cm?: number | null;
+  is_fragile?: boolean | null;
+  requires_special_packaging?: boolean | null;
+  handling_time_days?: number | null;
+  return_eligible?: boolean | null;
+  shipping_notes?: string | null;
   online_enabled: boolean | null;
   online_price: number | null;
   visibility:
