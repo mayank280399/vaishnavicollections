@@ -1775,7 +1775,7 @@ export function ProductForm({
             <div>
               <h3 className="font-medium">Shipping & Returns</h3>
               <p className="text-sm text-muted-foreground">
-                Enter the product and packed weights. Shipping weight should include the packaging used for one sellable unit.
+                Enter the final parcel measurements after the product is packed. These values will be used for the future Shiprocket integration.
               </p>
             </div>
 
@@ -1786,20 +1786,20 @@ export function ProductForm({
                 <p className="text-xs text-muted-foreground">Product only, excluding packaging.</p>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="shipping-weight-grams">Packed shipping weight (grams)</Label>
+                <Label htmlFor="shipping-weight-grams">Packed parcel weight (grams)</Label>
                 <Input id="shipping-weight-grams" type="number" min="0" step="1" value={shippingWeightGrams} onChange={(e) => setShippingWeightGrams(e.target.value)} placeholder="e.g. 120" />
-                <p className="text-xs text-muted-foreground">Product plus its packaging; used as the shipping weight per unit.</p>
+                <p className="text-xs text-muted-foreground">Total weight of the packed parcel, including protective and outer packaging.</p>
               </div>
             </div>
 
             <div>
-              <Label>Package dimensions (cm)</Label>
+              <Label>Packed parcel dimensions (cm)</Label>
               <div className="mt-2 grid grid-cols-3 gap-3">
-                <Input aria-label="Package length in centimetres" type="number" min="0" step="0.1" value={packageLengthCm} onChange={(e) => setPackageLengthCm(e.target.value)} placeholder="Length" />
-                <Input aria-label="Package width in centimetres" type="number" min="0" step="0.1" value={packageWidthCm} onChange={(e) => setPackageWidthCm(e.target.value)} placeholder="Width" />
-                <Input aria-label="Package height in centimetres" type="number" min="0" step="0.1" value={packageHeightCm} onChange={(e) => setPackageHeightCm(e.target.value)} placeholder="Height" />
+                <Input aria-label="Packed parcel length in centimetres" type="number" min="0" step="0.1" value={packageLengthCm} onChange={(e) => setPackageLengthCm(e.target.value)} placeholder="Length" />
+                <Input aria-label="Packed parcel width in centimetres" type="number" min="0" step="0.1" value={packageWidthCm} onChange={(e) => setPackageWidthCm(e.target.value)} placeholder="Width" />
+                <Input aria-label="Packed parcel height in centimetres" type="number" min="0" step="0.1" value={packageHeightCm} onChange={(e) => setPackageHeightCm(e.target.value)} placeholder="Height" />
               </div>
-              <p className="mt-1 text-xs text-muted-foreground">Optional for now; keep all three dimensions in centimetres.</p>
+              <p className="mt-1 text-xs text-muted-foreground">Measure the parcel after packing. Enter all three dimensions in centimetres.</p>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">

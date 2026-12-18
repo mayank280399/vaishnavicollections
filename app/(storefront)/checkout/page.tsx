@@ -17,6 +17,7 @@ import CheckoutPlaceOrderStep from "@/components/checkout/CheckoutPlaceOrderStep
 import CheckoutOrderSummary from "@/components/checkout/CheckoutOrderSummary";
 import CheckoutOffers from "@/components/checkout/CheckoutOffers";
 import type { PromotionQuote } from "@/lib/promotions/engine";
+import type { ShippingCourierOption } from "@/components/checkout/CheckoutDeliveryStep";
 
 declare global {
   interface Window {
@@ -133,6 +134,11 @@ export default function CheckoutPage() {
   const [promotionQuote, setPromotionQuote] = useState<PromotionQuote | null>(null);
   const [selectedPromotionId, setSelectedPromotionId] = useState<string | null>(null);
   const [appliedCouponCode, setAppliedCouponCode] = useState("");
+  const [shippingQuoteId, setShippingQuoteId] = useState<string | null>(null);
+  const [shippingLoading, setShippingLoading] = useState(false);
+  const [shippingError, setShippingError] = useState("");
+  const [shippingEta, setShippingEta] = useState<string | null>(null);
+  const [shippingCourier, setShippingCourier] = useState<ShippingCourierOption | null>(null);
 
   const [form, setForm] =
     useState<FormState>({
@@ -484,18 +490,10 @@ export default function CheckoutPage() {
     );
   }, [items]);
 
-  /*
-   * Shipping is currently free.
-   *
-   * We can later replace this with the shipping
-   * calculation based on PIN code/order value.
-   */
-
-  const shipping = 0;
-
   const discountAmount = promotionQuote && Math.abs(promotionQuote.subtotalAmount - subtotal) < 0.01 ? promotionQuote.discountAmount : 0;
-  const total =
-    Math.max(0, subtotal + shipping - discountAmount);
+  const discountedSubtotal = Math.max(0, subtotal - discountAmount);
+  const shipping = discountedSubtotal >= 999 ? 0 : 70;
+  const total = discountedSubtotal + shipping;
 
   const totalQuantity = useMemo(() => {
     return items.reduce(
@@ -504,6 +502,32 @@ export default function CheckoutPage() {
       0,
     );
   }, [items]);
+
+  useEffect(() => {
+    if (currentStep !== 2 || !/^\\d{6}$/.test(form.postalCode.trim()) || !cartItems.length) return;
+    let cancelled = false;
+    setShippingLoading(true);
+    setShippingError("");
+    setShippingQuoteId(null);
+    setShippingCourier(null);
+    fetch("/api/shipping/quote", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ postalCode: form.postalCode.trim(), items: cartItems.map((item) => ({ productId: item.product_id, quantity: item.quantity })) }),
+    }).then(async (response) => {
+      const payload = await response.json();
+      if (!response.ok || !payload.success) throw new Error(payload.error || "Unable to check delivery availability.");
+      if (cancelled) return;
+      const cheapest = (payload.couriers || []).slice().sort((a: ShippingCourierOption, b: ShippingCourierOption) => a.rate - b.rate)[0];
+      if (!cheapest) throw new Error("No courier service is available for this PIN code.");
+      setShippingQuoteId(payload.quoteId);
+      setShippingCourier(cheapest);
+      setShippingEta(cheapest.etd || (cheapest.estimatedDays ? "About " + cheapest.estimatedDays + " days" : "Delivery estimate provided by courier"));
+    }).catch((err) => {
+      if (!cancelled) setShippingError(err instanceof Error ? err.message : "Unable to check delivery.");
+    }).finally(() => { if (!cancelled) setShippingLoading(false); });
+    return () => { cancelled = true; };
+  }, [currentStep, form.postalCode, cartItems]);
 
   /*
    * --------------------------------------------------
@@ -557,12 +581,17 @@ export default function CheckoutPage() {
     return (
       items.length > 0 &&
       detailsComplete &&
-      deliveryComplete
+      deliveryComplete &&
+      Boolean(shippingQuoteId && shippingCourier) &&
+      !shippingLoading
     );
   }, [
     items.length,
     detailsComplete,
     deliveryComplete,
+    shippingQuoteId,
+    shippingCourier,
+    shippingLoading,
   ]);
 
   /*
@@ -775,6 +804,11 @@ export default function CheckoutPage() {
       return;
     }
 
+    if (!shippingQuoteId || !shippingCourier || shippingLoading) {
+      setError("Please wait while we confirm delivery availability.");
+      return;
+    }
+
     setCurrentStep(3);
 
     window.scrollTo({
@@ -857,6 +891,7 @@ export default function CheckoutPage() {
           saveCustomerDetails: recipientMode === "me" && saveCustomerDetails,
           promotionId: selectedPromotionId,
           couponCode: appliedCouponCode,
+          shippingQuoteId,
         }),
       });
 
@@ -1094,9 +1129,18 @@ export default function CheckoutPage() {
               <CheckoutDeliveryStep
                 form={form}
                 error={error}
-                canContinue={
-                  deliveryComplete
-                }
+                canContinue={deliveryComplete && Boolean(shippingQuoteId && shippingCourier) && !shippingLoading}
+                shippingLoading={shippingLoading}
+                shippingError={shippingError}
+                shippingCharge={shipping}
+                shippingEta={shippingEta}
+                onRefreshShipping={() => {
+                  setShippingQuoteId(null);
+                  setShippingCourier(null);
+                  setShippingError("");
+                  setCurrentStep(1);
+                  window.setTimeout(() => setCurrentStep(2), 0);
+                }}
                 onFieldChange={
                   updateField
                 }

@@ -30,7 +30,12 @@ interface Product {
   slug: string;
   product_title?: string | null;
   meta_title?: string | null;
+  meta_description?: string | null;
   short_description?: string | null;
+  handling_time_days?: number | null;
+  return_eligible?: boolean | null;
+  is_fragile?: boolean | null;
+  requires_special_packaging?: boolean | null;
   size?: string | null;
   variant_label?: string | null;
   description?: string | null;
@@ -82,6 +87,7 @@ export async function generateMetadata({
         name,
         product_title,
         meta_title,
+        meta_description,
         short_description,
         description,
         selling_price,
@@ -149,11 +155,10 @@ export async function generateMetadata({
     `Discover this beautiful ${productName} from Vaishnavi Collections.`;
 
   const description =
-    rawDescription.length > 160
-      ? `${rawDescription
-          .slice(0, 157)
-          .trimEnd()}...`
-      : rawDescription;
+    product.meta_description?.trim() ||
+    (rawDescription.length > 160
+      ? `${rawDescription.slice(0, 157).trimEnd()}...`
+      : rawDescription);
 
   /* =======================================================
      IMAGE
@@ -351,7 +356,11 @@ async function ProductContent({
         online_enabled,
         online_price,
         visibility,
-        featured
+        featured,
+        handling_time_days,
+        return_eligible,
+        is_fragile,
+        requires_special_packaging
       `,
     )
     .eq("slug", slug)
@@ -1213,6 +1222,23 @@ async function ProductContent({
                   >
                     Pan India shipping
                   </p>
+                  {product.handling_time_days != null && (
+                    <p className="mt-1 text-[11px] leading-4 text-slate-500">
+                      Dispatch preparation: {product.handling_time_days === 0
+                        ? "Ready to dispatch"
+                        : `${product.handling_time_days} ${product.handling_time_days === 1 ? "day" : "days"}`}
+                    </p>
+                  )}
+                  {product.return_eligible != null && (
+                    <p className="mt-1 text-[11px] leading-4 text-slate-500">
+                      Returns: {product.return_eligible ? "Eligible as per policy" : "Not eligible"}
+                    </p>
+                  )}
+                  {(product.is_fragile || product.requires_special_packaging) && (
+                    <p className="mt-1 text-[11px] leading-4 text-slate-500">
+                      Packed with extra care
+                    </p>
+                  )}
                 </div>
               </div>
 
