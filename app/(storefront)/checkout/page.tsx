@@ -801,6 +801,11 @@ export default function CheckoutPage() {
       return;
     }
 
+    if (!shippingQuoteId || !shippingCourier || shippingLoading) {
+      setError("Please wait while we confirm delivery availability.");
+      return;
+    }
+
     setCurrentStep(3);
 
     window.scrollTo({
@@ -1121,9 +1126,18 @@ export default function CheckoutPage() {
               <CheckoutDeliveryStep
                 form={form}
                 error={error}
-                canContinue={
-                  deliveryComplete
-                }
+                canContinue={deliveryComplete && Boolean(shippingQuoteId && shippingCourier) && !shippingLoading}
+                shippingLoading={shippingLoading}
+                shippingError={shippingError}
+                shippingCharge={shipping}
+                shippingEta={shippingEta}
+                onRefreshShipping={() => {
+                  setShippingQuoteId(null);
+                  setShippingCourier(null);
+                  setShippingError("");
+                  setCurrentStep(1);
+                  window.setTimeout(() => setCurrentStep(2), 0);
+                }}
                 onFieldChange={
                   updateField
                 }
