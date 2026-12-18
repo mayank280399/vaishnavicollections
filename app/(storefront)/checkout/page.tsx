@@ -139,6 +139,8 @@ export default function CheckoutPage() {
   const [shippingError, setShippingError] = useState("");
   const [shippingEta, setShippingEta] = useState<string | null>(null);
   const [shippingCourier, setShippingCourier] = useState<ShippingCourierOption | null>(null);
+  const [pinLookupLoading, setPinLookupLoading] = useState(false);
+  const [pinLookupMessage, setPinLookupMessage] = useState("");
 
   const [form, setForm] =
     useState<FormState>({
@@ -504,7 +506,7 @@ export default function CheckoutPage() {
   }, [items]);
 
   useEffect(() => {
-    if (currentStep !== 2 || !/^\\d{6}$/.test(form.postalCode.trim()) || !cartItems.length) return;
+    if (currentStep !== 2 || !/^\d{6}$/.test(form.postalCode.trim()) || !cartItems.length) return;
     let cancelled = false;
     setShippingLoading(true);
     setShippingError("");
@@ -528,6 +530,22 @@ export default function CheckoutPage() {
     }).finally(() => { if (!cancelled) setShippingLoading(false); });
     return () => { cancelled = true; };
   }, [currentStep, form.postalCode, cartItems]);
+
+  useEffect(() => {
+    const pin = form.postalCode.trim();
+    if (!/^\d{6}$/.test(pin)) { setPinLookupMessage(""); setPinLookupLoading(false); return; }
+    let cancelled = false;
+    setPinLookupLoading(true);
+    setPinLookupMessage("Looking up city and state…");
+    fetch("/api/address/pincode/" + pin).then(async (response) => {
+      const payload = await response.json();
+      if (!response.ok || !payload.success) throw new Error(payload.error || "PIN code lookup failed.");
+      if (cancelled) return;
+      setForm((current) => ({ ...current, city: payload.city || current.city, state: payload.state || current.state }));
+      setPinLookupMessage(payload.city && payload.state ? "Location found: " + payload.city + ", " + payload.state : "Location not found. Enter city and state manually.");
+    }).catch((lookupError) => { if (!cancelled) setPinLookupMessage(lookupError instanceof Error ? lookupError.message : "Unable to look up this PIN code. Enter city and state manually."); }).finally(() => { if (!cancelled) setPinLookupLoading(false); });
+    return () => { cancelled = true; };
+  }, [form.postalCode]);
 
   /*
    * --------------------------------------------------
@@ -1134,6 +1152,8 @@ export default function CheckoutPage() {
                 shippingError={shippingError}
                 shippingCharge={shipping}
                 shippingEta={shippingEta}
+                pinLookupLoading={pinLookupLoading}
+                pinLookupMessage={pinLookupMessage}
                 onRefreshShipping={() => {
                   setShippingQuoteId(null);
                   setShippingCourier(null);

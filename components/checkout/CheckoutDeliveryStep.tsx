@@ -19,6 +19,8 @@ type CheckoutDeliveryStepProps = {
   shippingError: string;
   shippingCharge: number;
   shippingEta: string | null;
+  pinLookupLoading: boolean;
+  pinLookupMessage: string;
   onRefreshShipping: () => void;
   form: FormState;
   error: string;
@@ -41,6 +43,8 @@ export default function CheckoutDeliveryStep({
   shippingError,
   shippingCharge,
   shippingEta,
+  pinLookupLoading,
+  pinLookupMessage,
   onRefreshShipping,
   onFieldChange,
   onBack,
@@ -132,6 +136,11 @@ export default function CheckoutDeliveryStep({
             )
           }
         />
+        {pinLookupMessage && (
+          <p className={`-mt-2 text-xs ${pinLookupLoading ? "text-slate-500" : pinLookupMessage.startsWith("Location found") ? "text-emerald-700" : "text-amber-700"}`}>
+            {pinLookupMessage}
+          </p>
+        )}
 
         <div className="rounded-2xl border border-slate-200 p-4">
           <div className="flex items-center gap-2 text-sm font-semibold text-[#071A35]"><Truck className="h-4 w-4 text-[#b89445]" /> Delivery</div>
