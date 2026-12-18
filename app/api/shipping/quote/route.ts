@@ -49,7 +49,7 @@ export async function POST(request: Request) {
         return NextResponse.json({ success: false, error: "A product in your bag is not available for online purchase." }, { status: 409 });
       }
       const quantity = quantities.get(product.id)!;
-      const weight = Number(product.shipping_weight_grams ?? product.weight_grams);
+      const weight = Number(product.shipping_weight_grams);
       const length = Number(product.package_length_cm);
       const breadth = Number(product.package_width_cm);
       const height = Number(product.package_height_cm);
