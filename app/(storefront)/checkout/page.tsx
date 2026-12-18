@@ -589,6 +589,9 @@ export default function CheckoutPage() {
     items.length,
     detailsComplete,
     deliveryComplete,
+    shippingQuoteId,
+    shippingCourier,
+    shippingLoading,
   ]);
 
   /*
