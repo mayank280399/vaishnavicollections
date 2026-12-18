@@ -17,9 +17,8 @@ export type ShippingCourierOption = { courierId: number; name: string; rate: num
 type CheckoutDeliveryStepProps = {
   shippingLoading: boolean;
   shippingError: string;
-  couriers: ShippingCourierOption[];
-  selectedCourierId: number | null;
-  onSelectCourier: (courierId: number) => void;
+  shippingCharge: number;
+  shippingEta: string | null;
   onRefreshShipping: () => void;
   form: FormState;
   error: string;
@@ -40,9 +39,8 @@ export default function CheckoutDeliveryStep({
   canContinue,
   shippingLoading,
   shippingError,
-  couriers,
-  selectedCourierId,
-  onSelectCourier,
+  shippingCharge,
+  shippingEta,
   onRefreshShipping,
   onFieldChange,
   onBack,
@@ -136,9 +134,9 @@ export default function CheckoutDeliveryStep({
         />
 
         <div className="rounded-2xl border border-slate-200 p-4">
-          <div className="flex items-center gap-2 text-sm font-semibold text-[#071A35]"><Truck className="h-4 w-4 text-[#b89445]" /> Available delivery services</div>
-          <p className="mt-1 text-xs text-slate-500">Courier options and charges are calculated for your PIN code. Choose your preferred service.</p>
-          {shippingLoading ? <div className="mt-4 flex items-center gap-2 text-sm text-slate-500"><Loader2 className="h-4 w-4 animate-spin" /> Checking courier availability…</div> : shippingError ? <div className="mt-3 rounded-xl bg-amber-50 p-3 text-xs text-amber-800">{shippingError}<button type="button" onClick={onRefreshShipping} className="ml-2 font-bold underline">Try again</button></div> : couriers.length ? <div className="mt-3 space-y-2">{couriers.map((courier) => <label key={courier.courierId} className={["flex cursor-pointer items-center gap-3 rounded-xl border p-3 transition", selectedCourierId === courier.courierId ? "border-[#D4AF37] bg-[#fffaf0]" : "border-slate-200"].join(" ")}><input type="radio" name="shiprocket-courier" checked={selectedCourierId === courier.courierId} onChange={() => onSelectCourier(courier.courierId)} /><span className="min-w-0 flex-1"><span className="block text-sm font-semibold text-slate-800">{courier.name}</span><span className="block text-xs text-slate-500">{courier.etd ? "Estimated delivery: " + courier.etd : courier.estimatedDays ? "About " + courier.estimatedDays + " days" : "Delivery estimate provided by courier"}</span></span><span className="text-sm font-bold text-[#071A35]">₹{courier.rate.toLocaleString("en-IN")}</span></label>)}</div> : <p className="mt-3 text-xs text-slate-500">Enter your delivery address and PIN code to check courier options.</p>}
+          <div className="flex items-center gap-2 text-sm font-semibold text-[#071A35]"><Truck className="h-4 w-4 text-[#b89445]" /> Delivery</div>
+          {shippingLoading ? <div className="mt-3 flex items-center gap-2 text-sm text-slate-500"><Loader2 className="h-4 w-4 animate-spin" /> Checking delivery availability…</div> : shippingError ? <div className="mt-3 rounded-xl bg-amber-50 p-3 text-xs text-amber-800">{shippingError}<button type="button" onClick={onRefreshShipping} className="ml-2 font-bold underline">Try again</button></div> : <div className="mt-3 flex items-start justify-between gap-3"><div><p className="text-sm font-semibold text-slate-800">Standard delivery</p><p className="mt-1 text-xs text-slate-500">{shippingEta || "Delivery estimate will appear here."}</p><p className="mt-1 text-xs text-slate-500">Courier partner selected automatically.</p></div><span className="text-sm font-bold text-[#071A35]">{shippingCharge === 0 ? "FREE" : "₹" + shippingCharge}</span></div>}
+          {!shippingLoading && !shippingError && <p className="mt-2 text-xs text-slate-500">Free delivery on orders of ₹999 or more after discounts. Otherwise, flat ₹70 delivery applies.</p>}
         </div>
 
         <StepError message={error} />
@@ -160,7 +158,7 @@ export default function CheckoutDeliveryStep({
           <button
             type="button"
             onClick={onContinue}
-            disabled={!canContinue || shippingLoading || !couriers.length || selectedCourierId === null}
+            disabled={!canContinue || shippingLoading || Boolean(shippingError)}
             className="flex items-center justify-center gap-2 rounded-2xl bg-[#0f1f3d] px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-[#172b52] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
           >
             Continue to Place Order
@@ -171,7 +169,7 @@ export default function CheckoutDeliveryStep({
 
         {!canContinue && (
           <p className="text-center text-xs text-slate-400">
-            Complete your address, city, state, PIN code and select a courier to continue.
+            Complete your delivery address and wait for delivery availability to be confirmed.
           </p>
         )}
       </div>
