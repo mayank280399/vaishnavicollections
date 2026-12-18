@@ -1152,6 +1152,8 @@ export default function CheckoutPage() {
                 shippingError={shippingError}
                 shippingCharge={shipping}
                 shippingEta={shippingEta}
+                pinLookupLoading={pinLookupLoading}
+                pinLookupMessage={pinLookupMessage}
                 onRefreshShipping={() => {
                   setShippingQuoteId(null);
                   setShippingCourier(null);
