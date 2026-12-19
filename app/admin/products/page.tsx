@@ -1,11 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Package } from "lucide-react";
 
 import { createClient } from "@/lib/supabase/client";
 
-import { ProductDialog } from "@/components/admin/products/product-dialog";
 import {
   ProductsTable,
   type Product,
@@ -19,6 +19,7 @@ type Category = {
 };
 
 export default function ProductsPage() {
+  const router = useRouter();
   const supabase = useMemo(() => createClient(), []);
 
   const [products, setProducts] = useState<Product[]>([]);
@@ -26,9 +27,6 @@ export default function ProductsPage() {
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-
-  const [editingProduct, setEditingProduct] =
-    useState<Product | null>(null);
 
   const loadProducts = useCallback(async () => {
     setLoading(true);
@@ -50,6 +48,28 @@ export default function ProductsPage() {
         selling_price,
         cost_price,
         stock_quantity,
+        weight_grams,
+        shipping_weight_grams,
+        package_length_cm,
+        package_width_cm,
+        package_height_cm,
+        is_fragile,
+        requires_special_packaging,
+        handling_time_days,
+        return_eligible,
+        shipping_notes,
+        hsn_code,
+        gst_rate,
+        country_of_origin,
+        manufacturer_details,
+        brand,
+        barcode,
+        meta_description,
+        reorder_level,
+        preferred_supplier,
+        supplier_sku,
+        minimum_order_quantity,
+        purchase_lead_time_days,
         base_unit_code,
         base_unit_label,
         unit_conversions,
@@ -158,10 +178,13 @@ export default function ProductsPage() {
           </div>
         </div>
 
-        <ProductDialog
-          categories={categories}
-          onSaved={loadProducts}
-        />
+        <button
+          type="button"
+          onClick={() => router.push("/admin/products/new")}
+          className="inline-flex h-10 items-center justify-center rounded-md bg-[#0f1f3d] px-4 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#172d53]"
+        >
+          + Add Product
+        </button>
       </div>
 
       {/* SUMMARY */}
@@ -199,25 +222,11 @@ export default function ProductsPage() {
         products={products}
         categories={categories}
         loading={loading}
-        onEdit={setEditingProduct}
+        onEdit={(product) => router.push(`/admin/products/${product.id}/edit`)}
         onDeleted={loadProducts}
       />
 
-      {/* EDIT PRODUCT */}
-      <ProductDialog
-        product={editingProduct}
-        categories={categories}
-        open={!!editingProduct}
-        onOpenChange={(open) => {
-          if (!open) {
-            setEditingProduct(null);
-          }
-        }}
-        onSaved={() => {
-          setEditingProduct(null);
-          loadProducts();
-        }}
-      />
+
     </div>
   );
 }

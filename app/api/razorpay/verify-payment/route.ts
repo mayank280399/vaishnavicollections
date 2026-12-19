@@ -193,6 +193,20 @@ export async function POST(request: Request) {
       }, { status: 409 });
     }
 
+    const { error: shippingFinalizeError } = await admin.rpc("finalize_online_order_shipping", {
+      p_order_id: createdOrderId,
+      p_user_id: user.id,
+      p_shipping_amount: Number(intent.shipping_amount || 0),
+      p_actual_shipping_cost: Number(intent.actual_shipping_cost || 0),
+    });
+    if (shippingFinalizeError) {
+      console.error("Captured payment shipping/order finalization failed:", shippingFinalizeError);
+      await admin.from("razorpay_checkout_intents").update({
+        status: "PAID", razorpay_payment_id: razorpayPaymentId, order_id: createdOrderId, updated_at: new Date().toISOString(),
+      }).eq("id", intent.id).eq("user_id", user.id);
+      return NextResponse.json({ success: false, paymentCaptured: true, orderId: createdOrderId, error: "Your payment was received, but shipping totals need review. Please do not pay again; contact support." }, { status: 409 });
+    }
+
     const { data: order, error: orderLookupError } = await admin
       .from("orders")
       .select("id, order_number, total_amount, payment_status")

@@ -1144,7 +1144,7 @@ export default function HandmadePage() {
             </p>
 
             <a
-              href="mailto:vaishnavicollections@gmail.com?subject=Handmade%20%2F%20Custom%20Order%20Enquiry"
+              href="mailto:fablookhousehold@gmail.com?subject=Handmade%20%2F%20Custom%20Order%20Enquiry"
               className="mt-8 inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-sm font-extrabold transition hover:scale-[1.02]"
               style={{
                 backgroundColor: GOLD,
