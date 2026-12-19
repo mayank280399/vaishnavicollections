@@ -1,4 +1,4 @@
-import { createHmac } from "node:crypto";
+import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 import Razorpay from "razorpay";
 
@@ -20,6 +20,8 @@ type CheckoutBody = {
   saveCustomerDetails?: boolean;
   couponCode?: string;
   promotionId?: string | null;
+  shippingQuoteId?: string;
+  courierId?: number;
 };
 
 function safeError(error: unknown) {
@@ -120,7 +122,17 @@ export async function POST(request: Request) {
       body.couponCode || null,
       body.promotionId || null,
     );
-    const amountPaise = Math.round(quote.payableAmount * 100);
+    const shippingQuoteId = String(body.shippingQuoteId || "").trim();
+    if (!shippingQuoteId) return NextResponse.json({ success: false, error: "Please calculate delivery before payment." }, { status: 400 });
+    const fingerprintText = [...quantities.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([id, qty]) => id + ":" + qty).join("|");
+    const cartFingerprint = createHash("sha256").update(fingerprintText).digest("hex");
+    const { data: shippingQuote, error: shippingQuoteError } = await admin.from("shiprocket_shipping_quotes").select("*").eq("id", shippingQuoteId).eq("user_id", user.id).is("consumed_at", null).gt("expires_at", new Date().toISOString()).maybeSingle();
+    if (shippingQuoteError || !shippingQuote || shippingQuote.delivery_postcode !== postalCode || shippingQuote.cart_fingerprint !== cartFingerprint) return NextResponse.json({ success: false, error: "Your delivery quote has expired or your address/cart changed. Please calculate delivery again." }, { status: 409 });
+    const selectedCourier = (Array.isArray(shippingQuote.couriers) ? shippingQuote.couriers : []).filter((entry: { courierId?: number; rate?: number }) => Number.isInteger(Number(entry.courierId)) && Number.isFinite(Number(entry.rate)) && Number(entry.rate) >= 0).sort((a: { rate: number }, b: { rate: number }) => a.rate - b.rate)[0];
+    if (!selectedCourier) return NextResponse.json({ success: false, error: "No valid courier is available for this delivery quote. Please recalculate delivery." }, { status: 409 });
+    const actualShippingCost = Math.round(Number(selectedCourier.rate) * 100) / 100;
+    const shippingAmount = quote.payableAmount >= 999 ? 0 : 70;
+    const amountPaise = Math.round((quote.payableAmount + shippingAmount) * 100);
     if (!Number.isSafeInteger(amountPaise) || amountPaise < 100) {
       return NextResponse.json({ success: false, error: "The checkout total is invalid. Please review your cart." }, { status: 400 });
     }
@@ -169,12 +181,17 @@ export async function POST(request: Request) {
       customer_notes: notes || null,
       save_customer_details: body.saveCustomerDetails === true,
       items: intentItems,
+      shipping_amount: shippingAmount,
+      shiprocket_courier_id: Number(selectedCourier.courierId),
+      shiprocket_courier_name: String(selectedCourier.name || "Courier"),
+      shipping_quote: shippingQuote.parcel,
     }).select("id").single();
     if (intentError || !checkoutIntent) {
       console.error("Razorpay checkout intent persistence failed:", intentError);
       return NextResponse.json({ success: false, error: "Payment was initialized but checkout details could not be saved. Please retry; no store order has been created." }, { status: 500 });
     }
 
+    await admin.from("shiprocket_shipping_quotes").update({ consumed_at: new Date().toISOString() }).eq("id", shippingQuoteId).eq("user_id", user.id);
     return NextResponse.json({
       success: true,
       checkoutIntentId: checkoutIntent.id,
@@ -183,7 +200,7 @@ export async function POST(request: Request) {
       currency: "INR",
       keyId,
       customer: { name: customerName, phone: customerPhone, email: user.email || "" },
-      pricing: { subtotal: quote.subtotalAmount, discount: quote.discountAmount, total: quote.payableAmount, promotionName: quote.promotionName, promotionCode: quote.promotionCode },
+      pricing: { subtotal: quote.subtotalAmount, discount: quote.discountAmount, shipping: shippingAmount, actualShippingCost, total: quote.payableAmount + shippingAmount, promotionName: quote.promotionName, promotionCode: quote.promotionCode },
     });
   } catch (error) {
     console.error("Razorpay create-order route failed:", {

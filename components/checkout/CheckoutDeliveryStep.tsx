@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { Loader2, Truck } from "lucide-react";
 import { ArrowLeft, MapPin } from "lucide-react";
 
 import type { FormState } from "@/lib/checkout/types";
@@ -11,7 +12,16 @@ import {
   StepError,
 } from "./CheckoutUI";
 
+export type ShippingCourierOption = { courierId: number; name: string; rate: number; etd: string | null; estimatedDays: number | null };
+
 type CheckoutDeliveryStepProps = {
+  shippingLoading: boolean;
+  shippingError: string;
+  shippingCharge: number;
+  shippingEta: string | null;
+  pinLookupLoading: boolean;
+  pinLookupMessage: string;
+  onRefreshShipping: () => void;
   form: FormState;
   error: string;
   canContinue: boolean;
@@ -29,6 +39,13 @@ export default function CheckoutDeliveryStep({
   form,
   error,
   canContinue,
+  shippingLoading,
+  shippingError,
+  shippingCharge,
+  shippingEta,
+  pinLookupLoading,
+  pinLookupMessage,
+  onRefreshShipping,
   onFieldChange,
   onBack,
   onContinue,
@@ -119,6 +136,17 @@ export default function CheckoutDeliveryStep({
             )
           }
         />
+        {pinLookupMessage && (
+          <p className={`-mt-2 text-xs ${pinLookupLoading ? "text-slate-500" : pinLookupMessage.startsWith("Location found") ? "text-emerald-700" : "text-amber-700"}`}>
+            {pinLookupMessage}
+          </p>
+        )}
+
+        <div className="rounded-2xl border border-slate-200 p-4">
+          <div className="flex items-center gap-2 text-sm font-semibold text-[#071A35]"><Truck className="h-4 w-4 text-[#b89445]" /> Delivery</div>
+          {shippingLoading ? <div className="mt-3 flex items-center gap-2 text-sm text-slate-500"><Loader2 className="h-4 w-4 animate-spin" /> Checking delivery availability…</div> : shippingError ? <div className="mt-3 rounded-xl bg-amber-50 p-3 text-xs text-amber-800">{shippingError}<button type="button" onClick={onRefreshShipping} className="ml-2 font-bold underline">Try again</button></div> : <div className="mt-3 flex items-start justify-between gap-3"><div><p className="text-sm font-semibold text-slate-800">Standard delivery</p><p className="mt-1 text-xs text-slate-500">{shippingEta || "Delivery estimate will appear here."}</p><p className="mt-1 text-xs text-slate-500">Courier partner selected automatically.</p></div><span className="text-sm font-bold text-[#071A35]">{shippingCharge === 0 ? "FREE" : "₹" + shippingCharge}</span></div>}
+          {!shippingLoading && !shippingError && <p className="mt-2 text-xs text-slate-500">Free delivery on orders of ₹999 or more after discounts. Otherwise, flat ₹70 delivery applies.</p>}
+        </div>
 
         <StepError message={error} />
 
@@ -139,7 +167,7 @@ export default function CheckoutDeliveryStep({
           <button
             type="button"
             onClick={onContinue}
-            disabled={!canContinue}
+            disabled={!canContinue || shippingLoading || Boolean(shippingError)}
             className="flex items-center justify-center gap-2 rounded-2xl bg-[#0f1f3d] px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-[#172b52] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
           >
             Continue to Place Order
@@ -150,8 +178,7 @@ export default function CheckoutDeliveryStep({
 
         {!canContinue && (
           <p className="text-center text-xs text-slate-400">
-            Complete your address, city, state and valid
-            6-digit PIN code to continue.
+            Complete your delivery address and wait for delivery availability to be confirmed.
           </p>
         )}
       </div>

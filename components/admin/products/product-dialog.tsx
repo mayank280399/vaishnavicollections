@@ -9,17 +9,9 @@ import {
 
 import {
   Loader2,
-  Plus,
 } from "lucide-react";
 
 import { createClient } from "@/lib/supabase/client";
-
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -42,7 +34,7 @@ type Category = {
   active: boolean;
 };
 
-type Product = {
+export type ProductEditorProduct = {
   id: string;
   category_id: string | null;
   sku: string | null;
@@ -67,6 +59,28 @@ type Product = {
   }> | null;
   online_enabled: boolean | null;
   online_price: number | null;
+  weight_grams?: number | null;
+  shipping_weight_grams?: number | null;
+  package_length_cm?: number | null;
+  package_width_cm?: number | null;
+  package_height_cm?: number | null;
+  is_fragile?: boolean | null;
+  requires_special_packaging?: boolean | null;
+  handling_time_days?: number | null;
+  return_eligible?: boolean | null;
+  shipping_notes?: string | null;
+  hsn_code?: string | null;
+  gst_rate?: number | null;
+  country_of_origin?: string | null;
+  manufacturer_details?: string | null;
+  brand?: string | null;
+  barcode?: string | null;
+  meta_description?: string | null;
+  reorder_level?: number | null;
+  preferred_supplier?: string | null;
+  supplier_sku?: string | null;
+  minimum_order_quantity?: number | null;
+  purchase_lead_time_days?: number | null;
   visibility:
     | "DRAFT"
     | "PUBLISHED"
@@ -93,14 +107,11 @@ type ProductImageRow = {
   is_primary: boolean;
 };
 
-type ProductDialogProps = {
-  product?: Product | null;
+type ProductFormProps = {
+  product?: ProductEditorProduct | null;
   categories: Category[];
-
-  open?: boolean;
-  onOpenChange?: (open: boolean) => void;
-
   onSaved?: () => void;
+  onCancel?: () => void;
 };
 
 const PRODUCT_IMAGE_BUCKET =
@@ -120,13 +131,12 @@ const generateSlug = (
     .replace(/-+/g, "-");
 };
 
-export function ProductDialog({
+export function ProductForm({
   product = null,
   categories,
-  open: controlledOpen,
-  onOpenChange,
   onSaved,
-}: ProductDialogProps) {
+  onCancel,
+}: ProductFormProps) {
   const supabase = useMemo(
     () => createClient(),
     []
@@ -135,14 +145,7 @@ export function ProductDialog({
   const isEditMode =
     Boolean(product);
 
-  const isControlled =
-    controlledOpen !== undefined;
-
-  const [internalOpen, setInternalOpen] =
-    useState(false);
-
-  const open =
-    controlledOpen ?? internalOpen;
+  const open = true;
 
   const [saving, setSaving] =
     useState(false);
@@ -189,6 +192,30 @@ export function ProductDialog({
 
   const [stockQuantity, setStockQuantity] =
     useState("");
+
+  // Shipping is stored in grams and centimetres to avoid unit ambiguity.
+  const [weightGrams, setWeightGrams] = useState("");
+  const [shippingWeightGrams, setShippingWeightGrams] = useState("");
+  const [packageLengthCm, setPackageLengthCm] = useState("");
+  const [packageWidthCm, setPackageWidthCm] = useState("");
+  const [packageHeightCm, setPackageHeightCm] = useState("");
+  const [isFragile, setIsFragile] = useState(false);
+  const [requiresSpecialPackaging, setRequiresSpecialPackaging] = useState(false);
+  const [handlingTimeDays, setHandlingTimeDays] = useState("2");
+  const [returnEligible, setReturnEligible] = useState(true);
+  const [shippingNotes, setShippingNotes] = useState("");
+  const [hsnCode, setHsnCode] = useState("");
+  const [gstRate, setGstRate] = useState("");
+  const [countryOfOrigin, setCountryOfOrigin] = useState("India");
+  const [manufacturerDetails, setManufacturerDetails] = useState("");
+  const [brand, setBrand] = useState("");
+  const [barcode, setBarcode] = useState("");
+  const [metaDescription, setMetaDescription] = useState("");
+  const [reorderLevel, setReorderLevel] = useState("");
+  const [preferredSupplier, setPreferredSupplier] = useState("");
+  const [supplierSku, setSupplierSku] = useState("");
+  const [minimumOrderQuantity, setMinimumOrderQuantity] = useState("");
+  const [purchaseLeadTimeDays, setPurchaseLeadTimeDays] = useState("");
 
   // Blank means "leave existing product unit configuration untouched".
   // New products start with Piece as the inventory base unit.
@@ -274,6 +301,19 @@ export function ProductDialog({
     setSellingPrice("");
     setOnlinePrice("");
     setStockQuantity("");
+    setWeightGrams("");
+    setShippingWeightGrams("");
+    setPackageLengthCm("");
+    setPackageWidthCm("");
+    setPackageHeightCm("");
+    setIsFragile(false);
+    setRequiresSpecialPackaging(false);
+    setHandlingTimeDays("2");
+    setReturnEligible(true);
+    setShippingNotes("");
+    setHsnCode(""); setGstRate(""); setCountryOfOrigin("India"); setManufacturerDetails("");
+    setBrand(""); setBarcode(""); setMetaDescription(""); setReorderLevel("");
+    setPreferredSupplier(""); setSupplierSku(""); setMinimumOrderQuantity(""); setPurchaseLeadTimeDays("");
 
     setBaseUnitCode("piece");
     setBaseUnitLabel("Piece");
@@ -487,6 +527,24 @@ export function ProductDialog({
         : ""
     );
 
+    setWeightGrams(product.weight_grams != null ? String(product.weight_grams) : "");
+    setShippingWeightGrams(product.shipping_weight_grams != null ? String(product.shipping_weight_grams) : "");
+    setPackageLengthCm(product.package_length_cm != null ? String(product.package_length_cm) : "");
+    setPackageWidthCm(product.package_width_cm != null ? String(product.package_width_cm) : "");
+    setPackageHeightCm(product.package_height_cm != null ? String(product.package_height_cm) : "");
+    setIsFragile(Boolean(product.is_fragile));
+    setRequiresSpecialPackaging(Boolean(product.requires_special_packaging));
+    setHandlingTimeDays(product.handling_time_days != null ? String(product.handling_time_days) : "2");
+    setReturnEligible(product.return_eligible ?? true);
+    setShippingNotes(product.shipping_notes ?? "");
+    setHsnCode(product.hsn_code ?? ""); setGstRate(product.gst_rate != null ? String(product.gst_rate) : "");
+    setCountryOfOrigin(product.country_of_origin ?? "India"); setManufacturerDetails(product.manufacturer_details ?? "");
+    setBrand(product.brand ?? ""); setBarcode(product.barcode ?? ""); setMetaDescription(product.meta_description ?? "");
+    setReorderLevel(product.reorder_level != null ? String(product.reorder_level) : "");
+    setPreferredSupplier(product.preferred_supplier ?? ""); setSupplierSku(product.supplier_sku ?? "");
+    setMinimumOrderQuantity(product.minimum_order_quantity != null ? String(product.minimum_order_quantity) : "");
+    setPurchaseLeadTimeDays(product.purchase_lead_time_days != null ? String(product.purchase_lead_time_days) : "");
+
     setBaseUnitCode(product.base_unit_code ?? "");
     setBaseUnitLabel(product.base_unit_label ?? "");
     setConversionLines(
@@ -569,20 +627,6 @@ export function ProductDialog({
       setExistingVariants((data ?? []) as Array<{ id: string; name: string; variant_value: string | null; sku: string | null; stock_quantity: number | null; active: boolean | null; attributes: Record<string, string> | null }>);
     }
     setLoadingVariants(false);
-  }
-
-  function handleOpenChange(
-    value: boolean
-  ) {
-    if (!isControlled) {
-      setInternalOpen(value);
-    }
-
-    onOpenChange?.(value);
-
-    if (!value && !saving) {
-      resetForm();
-    }
   }
 
   function handleParentCategoryChange(
@@ -1111,6 +1155,24 @@ export function ProductDialog({
       return;
     }
 
+    const optionalShippingNumbers = [
+      ["Product weight", weightGrams],
+      ["Packed shipping weight", shippingWeightGrams],
+      ["Package length", packageLengthCm],
+      ["Package width", packageWidthCm],
+      ["Package height", packageHeightCm],
+    ] as const;
+    for (const [label, raw] of optionalShippingNumbers) {
+      if (raw !== "" && (!Number.isFinite(Number(raw)) || Number(raw) <= 0)) {
+        setError(`${label} must be a number greater than zero.`);
+        return;
+      }
+    }
+    if (!Number.isInteger(Number(handlingTimeDays)) || Number(handlingTimeDays) < 0 || Number(handlingTimeDays) > 90) {
+      setError("Dispatch preparation time must be between 0 and 90 days.");
+      return;
+    }
+
     const parsedConversions: Array<{
       code: string;
       label: string;
@@ -1216,6 +1278,29 @@ export function ProductDialog({
             stockQuantity || 0
           ),
 
+        weight_grams: weightGrams === "" ? null : Number(weightGrams),
+        shipping_weight_grams: shippingWeightGrams === "" ? null : Number(shippingWeightGrams),
+        package_length_cm: packageLengthCm === "" ? null : Number(packageLengthCm),
+        package_width_cm: packageWidthCm === "" ? null : Number(packageWidthCm),
+        package_height_cm: packageHeightCm === "" ? null : Number(packageHeightCm),
+        is_fragile: isFragile,
+        requires_special_packaging: requiresSpecialPackaging,
+        handling_time_days: Number(handlingTimeDays),
+        return_eligible: returnEligible,
+        shipping_notes: shippingNotes.trim() || null,
+        hsn_code: hsnCode.trim() || null,
+        gst_rate: gstRate === "" ? null : Number(gstRate),
+        country_of_origin: countryOfOrigin.trim() || null,
+        manufacturer_details: manufacturerDetails.trim() || null,
+        brand: brand.trim() || null,
+        barcode: barcode.trim() || null,
+        meta_description: metaDescription.trim() || null,
+        reorder_level: reorderLevel === "" ? null : Number(reorderLevel),
+        preferred_supplier: preferredSupplier.trim() || null,
+        supplier_sku: supplierSku.trim() || null,
+        minimum_order_quantity: minimumOrderQuantity === "" ? null : Number(minimumOrderQuantity),
+        purchase_lead_time_days: purchaseLeadTimeDays === "" ? null : Number(purchaseLeadTimeDays),
+
         online_enabled:
           onlineEnabled,
 
@@ -1315,10 +1400,19 @@ export function ProductDialog({
             }
             attributes[key] = value;
           }
-          const name = Object.entries(attributes)
+          const weightGrams = attributes.weight_grams ? Number(attributes.weight_grams) : null;
+          const shippingWeightGrams = attributes.shipping_weight_grams ? Number(attributes.shipping_weight_grams) : null;
+          if ((weightGrams !== null && (!Number.isFinite(weightGrams) || weightGrams <= 0)) ||
+              (shippingWeightGrams !== null && (!Number.isFinite(shippingWeightGrams) || shippingWeightGrams <= 0))) {
+            throw new Error(`Variant weights in "${line}" must be positive numbers in grams.`);
+          }
+          const displayAttributes = Object.fromEntries(
+            Object.entries(attributes).filter(([key]) => key !== "weight_grams" && key !== "shipping_weight_grams")
+          );
+          const name = Object.entries(displayAttributes)
             .map(([key, value]) => `${key.replace(/_/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase())} ${value}`)
-            .join(" · ");
-          const variantValue = Object.values(attributes).join(" / ");
+            .join(" · ") || "Variant";
+          const variantValue = Object.values(displayAttributes).join(" / ") || name;
           return {
             product_id: productId,
             name,
@@ -1328,7 +1422,9 @@ export function ProductDialog({
             selling_price: sellingPrice === "" ? null : Number(sellingPrice),
             stock_quantity: 0,
             active: true,
-            attributes,
+            attributes: displayAttributes,
+            weight_grams: weightGrams,
+            shipping_weight_grams: shippingWeightGrams,
           };
         });
         const { error: variantInsertError } = await supabase
@@ -1361,8 +1457,6 @@ export function ProductDialog({
       }
 
       onSaved?.();
-
-      handleOpenChange(false);
     } catch (err) {
       console.error(
         "Product save error:",
@@ -1380,41 +1474,43 @@ export function ProductDialog({
   }
 
   return (
-    <Dialog
-      open={open}
-      onOpenChange={
-        handleOpenChange
-      }
-    >
-      {!isEditMode && (
-        <Button
-          type="button"
-          onClick={() =>
-            handleOpenChange(true)
-          }
-        >
-          <Plus className="mr-2 h-4 w-4" />
-          Add Product
+    <div className="mx-auto w-full max-w-7xl space-y-5 px-4 py-5 sm:px-6 sm:py-6 lg:px-8">
+      <div className="flex flex-col gap-3 border-b pb-5 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p className="text-sm font-medium text-[#B89432]">PRODUCT CATALOGUE</p>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-[#0f1f3d]">
+            {isEditMode ? "Edit Product" : "Add New Product"}
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Manage product information, images, pricing, inventory and shipping details.
+          </p>
+        </div>
+        <Button type="button" variant="outline" onClick={onCancel}>
+          Back to Products
         </Button>
-      )}
+      </div>
 
-      <DialogContent className="max-h-[90vh] overflow-y-auto bg-white sm:max-w-2xl">
-        <DialogHeader>
-          <DialogTitle>
-            {isEditMode
-              ? "Edit Product"
-              : "Add Product"}
-          </DialogTitle>
-        </DialogHeader>
+      <nav aria-label="Product form sections" className="sticky top-0 z-20 -mx-4 border-b bg-background/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-xl sm:border sm:px-3">
+        <div className="flex gap-2 overflow-x-auto pb-1">
+          {[
+            ["basic", "Basic"],
+            ["images", "Images"],
+            ["pricing", "Pricing & Tax"],
+            ["inventory", "Inventory & Variants"],
+            ["shipping", "Shipping"],
+            ["publishing", "Publishing"],
+          ].map(([id, label]) => (
+            <a key={id} href={`#${id}`} className="shrink-0 rounded-full border px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:border-[#D4AF37] hover:bg-[#D4AF37]/10 hover:text-[#0f1f3d]">
+              {label}
+            </a>
+          ))}
+        </div>
+      </nav>
 
-        <form
-          onSubmit={
-            handleSubmit
-          }
-          className="space-y-6"
-        >
+      <form onSubmit={handleSubmit} className="space-y-6">
+        <div className="space-y-8 rounded-xl border bg-card p-4 shadow-sm sm:p-6 lg:p-8">
           {/* BASIC INFORMATION */}
-          <section className="space-y-4">
+          <section id="basic" className="space-y-4">
             <div>
               <h3 className="font-medium">
                 Basic Information
@@ -1647,7 +1743,7 @@ export function ProductDialog({
           </section>
 
           {/* IMAGES */}
-          <section className="border-t pt-5">
+          <section id="images" className="border-t pt-5">
             {loadingImages ? (
               <div className="flex items-center justify-center py-10 text-sm text-muted-foreground">
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -1674,8 +1770,92 @@ export function ProductDialog({
             )}
           </section>
 
-          {/* PRICING */}
+          {/* SHIPPING & RETURNS */}
+          <section id="shipping" className="space-y-4 border-t pt-5">
+            <div>
+              <h3 className="font-medium">Shipping & Returns</h3>
+              <p className="text-sm text-muted-foreground">
+                Enter the final parcel measurements after the product is packed. These values will be used for the future Shiprocket integration.
+              </p>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="weight-grams">Product weight (grams)</Label>
+                <Input id="weight-grams" type="number" min="0" step="1" value={weightGrams} onChange={(e) => setWeightGrams(e.target.value)} placeholder="e.g. 80" />
+                <p className="text-xs text-muted-foreground">Product only, excluding packaging.</p>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="shipping-weight-grams">Packed parcel weight (grams)</Label>
+                <Input id="shipping-weight-grams" type="number" min="0" step="1" value={shippingWeightGrams} onChange={(e) => setShippingWeightGrams(e.target.value)} placeholder="e.g. 120" />
+                <p className="text-xs text-muted-foreground">Total weight of the packed parcel, including protective and outer packaging.</p>
+              </div>
+            </div>
+
+            <div>
+              <Label>Packed parcel dimensions (cm)</Label>
+              <div className="mt-2 grid grid-cols-3 gap-3">
+                <Input aria-label="Packed parcel length in centimetres" type="number" min="0" step="0.1" value={packageLengthCm} onChange={(e) => setPackageLengthCm(e.target.value)} placeholder="Length" />
+                <Input aria-label="Packed parcel width in centimetres" type="number" min="0" step="0.1" value={packageWidthCm} onChange={(e) => setPackageWidthCm(e.target.value)} placeholder="Width" />
+                <Input aria-label="Packed parcel height in centimetres" type="number" min="0" step="0.1" value={packageHeightCm} onChange={(e) => setPackageHeightCm(e.target.value)} placeholder="Height" />
+              </div>
+              <p className="mt-1 text-xs text-muted-foreground">Measure the parcel after packing. Enter all three dimensions in centimetres.</p>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="handling-time-days">Dispatch preparation time (days)</Label>
+                <Input id="handling-time-days" type="number" min="0" max="90" step="1" value={handlingTimeDays} onChange={(e) => setHandlingTimeDays(e.target.value)} />
+              </div>
+              <label className="flex items-center gap-3 rounded-lg border p-3 text-sm">
+                <input type="checkbox" checked={isFragile} onChange={(e) => setIsFragile(e.target.checked)} />
+                Fragile product
+              </label>
+              <label className="flex items-center gap-3 rounded-lg border p-3 text-sm">
+                <input type="checkbox" checked={requiresSpecialPackaging} onChange={(e) => setRequiresSpecialPackaging(e.target.checked)} />
+                Requires special packaging
+              </label>
+              <label className="flex items-center gap-3 rounded-lg border p-3 text-sm">
+                <input type="checkbox" checked={returnEligible} onChange={(e) => setReturnEligible(e.target.checked)} />
+                Eligible for return (subject to VC return policy)
+              </label>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="shipping-notes">Packing / shipping notes</Label>
+              <textarea id="shipping-notes" rows={2} value={shippingNotes} onChange={(e) => setShippingNotes(e.target.value)} placeholder="e.g. Keep away from moisture; pack in a rigid box." className="w-full rounded-md border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring" />
+            </div>
+          </section>
+
+          {/* TAX, SUPPLIER & SEARCH METADATA */}
           <section className="space-y-4 border-t pt-5">
+            <div>
+              <h3 className="font-medium">Tax, Supplier & Search Details</h3>
+              <p className="text-sm text-muted-foreground">Optional catalogue and compliance information. These fields do not change tax calculations or supplier workflows by themselves.</p>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2"><Label htmlFor="brand">Brand</Label><Input id="brand" value={brand} onChange={(e) => setBrand(e.target.value)} placeholder="Brand / label" /></div>
+              <div className="space-y-2"><Label htmlFor="barcode">Barcode / GTIN</Label><Input id="barcode" value={barcode} onChange={(e) => setBarcode(e.target.value)} placeholder="EAN / UPC / internal barcode" /></div>
+              <div className="space-y-2"><Label htmlFor="hsn-code">HSN code</Label><Input id="hsn-code" value={hsnCode} onChange={(e) => setHsnCode(e.target.value)} placeholder="HSN classification" /></div>
+              <div className="space-y-2"><Label htmlFor="gst-rate">GST rate (%)</Label><Input id="gst-rate" type="number" min="0" max="100" step="0.01" value={gstRate} onChange={(e) => setGstRate(e.target.value)} placeholder="Optional" /></div>
+              <div className="space-y-2"><Label htmlFor="origin">Country of origin</Label><Input id="origin" value={countryOfOrigin} onChange={(e) => setCountryOfOrigin(e.target.value)} /></div>
+              <div className="space-y-2"><Label htmlFor="manufacturer">Manufacturer / packer details</Label><Input id="manufacturer" value={manufacturerDetails} onChange={(e) => setManufacturerDetails(e.target.value)} placeholder="Name and address" /></div>
+            </div>
+            <div className="space-y-2"><Label htmlFor="meta-description">SEO meta description</Label><textarea id="meta-description" rows={2} maxLength={320} value={metaDescription} onChange={(e) => setMetaDescription(e.target.value)} className="w-full rounded-md border bg-background px-3 py-2 text-sm" placeholder="Search-result description..." /></div>
+            <div className="border-t pt-4">
+              <h4 className="text-sm font-medium">Supplier & Stock Planning</h4>
+              <div className="mt-3 grid gap-4 sm:grid-cols-2">
+                <div className="space-y-2"><Label htmlFor="reorder-level">Reorder alert level</Label><Input id="reorder-level" type="number" min="0" step="0.001" value={reorderLevel} onChange={(e) => setReorderLevel(e.target.value)} placeholder="Base units" /></div>
+                <div className="space-y-2"><Label htmlFor="preferred-supplier">Preferred supplier</Label><Input id="preferred-supplier" value={preferredSupplier} onChange={(e) => setPreferredSupplier(e.target.value)} /></div>
+                <div className="space-y-2"><Label htmlFor="supplier-sku">Supplier SKU</Label><Input id="supplier-sku" value={supplierSku} onChange={(e) => setSupplierSku(e.target.value)} /></div>
+                <div className="space-y-2"><Label htmlFor="minimum-order-quantity">Minimum purchase quantity</Label><Input id="minimum-order-quantity" type="number" min="0" step="0.001" value={minimumOrderQuantity} onChange={(e) => setMinimumOrderQuantity(e.target.value)} /></div>
+                <div className="space-y-2"><Label htmlFor="purchase-lead-time">Supplier lead time (days)</Label><Input id="purchase-lead-time" type="number" min="0" max="365" step="1" value={purchaseLeadTimeDays} onChange={(e) => setPurchaseLeadTimeDays(e.target.value)} /></div>
+              </div>
+            </div>
+          </section>
+
+          {/* PRICING */}
+          <section id="pricing" className="space-y-4 border-t pt-5">
             <div>
               <h3 className="font-medium">
                 Pricing
@@ -1881,13 +2061,13 @@ export function ProductDialog({
                 className="w-full rounded-md border bg-background px-3 py-2 text-sm"
               />
               <p className="text-xs text-muted-foreground">
-                Use comma-separated key=value attributes. Bedsheet examples: size=Single, design=Anokhi, color=Red. Create a separate line for each real size/design/color combination; similar prints should have distinct design names or codes (for example design=Floral-A and design=Floral-B). Do not create combinations you do not stock. New variants start at zero stock; receive stock through Purchases.
+                Use comma-separated key=value attributes. Examples: size=Single, design=Anokhi, color=Red. Optional shipping fields: weight_grams=80 and shipping_weight_grams=120 (grams per variant). Create a separate line for each real size/design/color combination; similar prints should have distinct design names or codes. Do not create combinations you do not stock. New variants start at zero stock; receive stock through Purchases.
               </p>
             </div>
           </section>
 
           {/* INVENTORY */}
-          <section className="space-y-4 border-t pt-5">
+          <section id="inventory" className="space-y-4 border-t pt-5">
             <div>
               <h3 className="font-medium">
                 Inventory
@@ -2111,7 +2291,7 @@ export function ProductDialog({
           </section>
 
           {/* VISIBILITY */}
-          <section className="space-y-2 border-t pt-5">
+          <section id="publishing" className="space-y-2 border-t pt-5">
             <Label>
               Visibility
             </Label>
@@ -2156,11 +2336,7 @@ export function ProductDialog({
             <Button
               type="button"
               variant="outline"
-              onClick={() =>
-                handleOpenChange(
-                  false
-                )
-              }
+              onClick={onCancel}
               disabled={saving}
             >
               Cancel
@@ -2182,8 +2358,8 @@ export function ProductDialog({
                 : "Save Product"}
             </Button>
           </div>
-        </form>
-      </DialogContent>
-    </Dialog>
+        </div>
+      </form>
+    </div>
   );
 }
