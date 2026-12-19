@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   openGraph: { title: "Handmade Hair Accessories Wholesale | Vaishnavi Collections", description: "Customized handmade scrunchies, bows and hair accessories for retailers, boutiques and resellers across India.", url: "/wholesale", siteName: "Vaishnavi Collections", type: "website" },
 };
 
-const email = "mailto:vaishnavicollections@gmail.com?subject=Wholesale%20%26%20Bulk%20Order%20Enquiry";
+const email = "mailto:fablookhousehold@gmail.com?subject=Wholesale%20%26%20Bulk%20Order%20Enquiry";
 const products = [
   { title: "Handmade Scrunchies", description: "Satin and organza scrunchies in a range of colours, styles and finishes.", icon: Scissors },
   { title: "Fabric Hair Bows", description: "Handmade bows in styles and colour combinations suited to your collection.", icon: Palette },
