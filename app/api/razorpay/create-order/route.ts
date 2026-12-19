@@ -182,7 +182,6 @@ export async function POST(request: Request) {
       save_customer_details: body.saveCustomerDetails === true,
       items: intentItems,
       shipping_amount: shippingAmount,
-      actual_shipping_cost: actualShippingCost,
       shiprocket_courier_id: Number(selectedCourier.courierId),
       shiprocket_courier_name: String(selectedCourier.name || "Courier"),
       shipping_quote: shippingQuote.parcel,
