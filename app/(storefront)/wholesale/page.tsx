@@ -38,7 +38,75 @@ const faqs = [
   ["Do you ship wholesale orders outside Delhi?", "We welcome enquiries from across India. Shipping options, charges and timelines are confirmed based on the order and delivery location."],
 ];
 
-export default function WholesalePage() {
+
+type CatalogueItem = {
+  id: string;
+  name: string | null;
+  category: string | null;
+  description: string | null;
+  available_options: string | null;
+  customizable: boolean | null;
+  image_urls: string[] | null;
+  whatsapp_number: string | null;
+};
+
+function CatalogueCard({ item }: { item: CatalogueItem }) {
+  const name = item.name?.trim() || "Handmade hair accessory";
+  const images = Array.isArray(item.image_urls)
+    ? item.image_urls.filter((url): url is string => typeof url === "string" && /^https?:\/\//i.test(url))
+    : [];
+  const phone = (item.whatsapp_number ?? "").replace(/\D/g, "");
+  const message = [
+    "Hello Vaishnavi Collections,",
+    "",
+    `I’m interested in the wholesale product: ${name}.`,
+    "Please share the wholesale pricing, MOQ, available colours/designs and bulk order details.",
+  ].join("\n");
+  const enquiryUrl = phone
+    ? `https://wa.me/${phone}?text=${encodeURIComponent(message)}`
+    : `https://wa.me/?text=${encodeURIComponent(message)}`;
+
+  return (
+    <article className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div className="relative aspect-square bg-slate-100">
+        {images[0] ? (
+          <Image src={images[0]} alt={name} fill sizes="(max-width: 640px) 50vw, (max-width: 1280px) 33vw, 25vw" className="object-cover" />
+        ) : (
+          <div className="flex h-full items-center justify-center px-4 text-center text-xs text-slate-400">Product image coming soon</div>
+        )}
+      </div>
+      <div className="p-3 sm:p-4">
+        <p className="text-[10px] font-bold uppercase tracking-wider text-[#A78325]">{item.category?.trim() || "Hair Accessories"}</p>
+        <h3 className="mt-1 text-sm font-extrabold text-[#071A35] sm:text-base">{name}</h3>
+        {item.description?.trim() ? <p className="mt-2 line-clamp-3 text-xs leading-5 text-slate-600">{item.description.trim()}</p> : null}
+        {item.available_options?.trim() ? <p className="mt-2 text-xs leading-5 text-slate-500"><span className="font-semibold text-slate-700">Options:</span> {item.available_options.trim()}</p> : null}
+        {item.customizable ? <p className="mt-2 text-[11px] font-semibold text-emerald-700">Customisation can be discussed</p> : null}
+        <a href={enquiryUrl} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-10 w-full items-center justify-center rounded-lg bg-[#071A35] px-3 py-2 text-center text-xs font-bold text-white transition hover:bg-[#102b50]">Enquire on WhatsApp</a>
+      </div>
+    </article>
+  );
+}
+
+export default async function WholesalePage() {
+  let catalogueItems: CatalogueItem[] = [];
+  try {
+    const supabase = createPublicClient();
+    const { data, error } = await supabase
+      .from("wholesale_catalogue_items")
+      .select("id, name, category, description, available_options, customizable, image_urls, whatsapp_number")
+      .eq("status", "PUBLISHED")
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      console.error("Unable to load wholesale catalogue:", error.message);
+    } else {
+      catalogueItems = (data ?? []).filter((item) => item && typeof item.id === "string") as CatalogueItem[];
+    }
+  } catch (error) {
+    console.error("Wholesale catalogue query failed:", error);
+  }
+
   return (
     <main className="overflow-hidden bg-[#fbfaf7]">
       <section className="relative isolate bg-[#071A35] text-white">
