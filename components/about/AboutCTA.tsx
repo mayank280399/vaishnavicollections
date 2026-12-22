@@ -3,7 +3,7 @@ import { ArrowRight } from "lucide-react";
 
 export default function AboutCTA() {
   return (
-    <section className="bg-[#F8F6F1] px-5 py-20 sm:px-8 sm:py-24 lg:px-10">
+    <section className="bg-[#F8F6F1] px-5 py-12 sm:px-8 sm:py-14 lg:px-10">
       <div className="mx-auto max-w-5xl text-center">
         <div className="mx-auto mb-8 flex items-center justify-center gap-4">
           <span className="h-px w-16 bg-[#C9A227]" />
@@ -22,19 +22,19 @@ export default function AboutCTA() {
           </span>
         </h2>
 
-        <p className="mx-auto mt-6 max-w-2xl text-base leading-8 text-[#0B1F3A]/60 sm:text-lg">
+        <p className="mx-auto mt-4 max-w-2xl text-base leading-8 text-[#0B1F3A]/60 sm:text-lg">
           Today, we are working to earn the trust of every new customer while
           continuing to value the customers who have already been part of our
           journey.
         </p>
 
-        <p className="mt-8 font-serif text-xl text-[#0B1F3A] sm:text-2xl">
+        <p className="mt-5 font-serif text-xl text-[#0B1F3A] sm:text-2xl">
           This is the journey of Vaishnavi Collections.
         </p>
 
         <Link
           href="/products"
-          className="group mt-9 inline-flex items-center gap-2 rounded-full bg-[#0B1F3A] px-7 py-3.5 text-sm font-semibold text-white transition hover:bg-[#132D4F]"
+          className="group mt-4 inline-flex items-center gap-2 rounded-full bg-[#0B1F3A] px-7 py-3.5 text-sm font-semibold text-white transition hover:bg-[#132D4F]"
         >
           Explore Our Collection
           <ArrowRight
