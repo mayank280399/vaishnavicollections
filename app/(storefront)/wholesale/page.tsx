@@ -147,8 +147,8 @@ export default async function WholesalePage() {
       </section>
       <section id="wholesale-catalogue" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
         <div className="mx-auto max-w-2xl text-center"><p className="text-xs font-bold uppercase tracking-[0.2em] text-[#A78325]">Our wholesale range</p><h2 className="mt-3 text-3xl font-black text-[#071A35] sm:text-4xl">Handmade hair accessories for your customers</h2><p className="mt-4 text-sm leading-7 text-slate-600">Build a collection that reflects your store and customers. Start with the styles you need and discuss customization with us.</p></div>
-        <div className="mt-8 grid grid-cols-2 gap-3 sm:mt-10 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
-          {catalogueItems.map(item => <div key={item.id} className="min-w-0"><CatalogueCard item={item}/></div>)}
+        <div className="mt-8 flex flex-wrap justify-center gap-3 sm:mt-10 sm:gap-5">
+          {catalogueItems.map(item => <div key={item.id} className="min-w-0 w-[calc(50%-0.375rem)] lg:w-[calc(33.333%-0.84rem)] xl:w-[calc(25%-0.94rem)]"><CatalogueCard item={item}/></div>)}
 
         </div>
       </section>
