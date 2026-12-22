@@ -4,7 +4,8 @@ import Image from "next/image";
 import { useState } from "react";
 
 export default function WholesaleProductGallery({ name, images }: { name: string; images: string[] }) {
-  const [selected, setSelected] = useState(0);
+  const initialImage = /premium plain satin scrunchies/i.test(name) && images.length >= 3 ? 2 : 0;
+  const [selected, setSelected] = useState(initialImage);
   const active = images[selected] ?? images[0];
 
   return (
