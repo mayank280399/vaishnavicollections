@@ -20,11 +20,26 @@ type Item = {
   status: "DRAFT" | "PUBLISHED" | "HIDDEN";
   created_at: string;
 };
-type Draft = Omit<Item, "id" | "created_at">;
+type PricingSlab = {
+  id?: string;
+  size_label: string;
+  min_quantity: number;
+  max_quantity: number | null;
+  price: number;
+  price_unit: "PIECE" | "DOZEN" | "PACK";
+  sort_order: number;
+};
+type Draft = Omit<Item, "id" | "created_at"> & {
+  pricing_slabs: PricingSlab[];
+  prices_include_gst: boolean;
+  shipping_included: boolean;
+  custom_brand_tags_available: boolean;
+};
 const emptyDraft: Draft = {
   linked_product_id: null, name: "", slug: "", category: "Scrunchies", description: "",
   available_options: "", customizable: false, image_urls: [], whatsapp_number: "",
-  sort_order: 0, status: "DRAFT",
+  sort_order: 0, status: "DRAFT", pricing_slabs: [], prices_include_gst: false,
+  shipping_included: false, custom_brand_tags_available: false,
 };
 const inputClass = "mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-[#D4AF37] focus:ring-2 focus:ring-[#D4AF37]/20";
 
@@ -68,7 +83,12 @@ export default function WholesaleCatalogueAdminPage() {
   function startEdit(item: Item) {
     setEditorOpen(true);
     const { id, created_at, ...rest } = item;
-    setDraft({ ...rest, image_urls: [...(item.image_urls ?? [])] });
+    const { data: slabs, error: slabError } = await supabase.from("wholesale_catalogue_pricing").select("*").eq("catalogue_item_id", id).order("sort_order", { ascending: true });
+    if (slabError) setError(slabError.message);
+    setDraft({ ...rest, image_urls: [...(item.image_urls ?? [])], pricing_slabs: (slabs ?? []).map(row => ({
+      id: row.id, size_label: row.size_label, min_quantity: row.min_quantity, max_quantity: row.max_quantity,
+      price: Number(row.price), price_unit: row.price_unit, sort_order: row.sort_order,
+    })) });
     setEditingId(id);
     setError("");
     setNotice("");
@@ -113,15 +133,39 @@ export default function WholesaleCatalogueAdminPage() {
     if (!phone || phone.length < 10 || phone.length > 15) return setError("Enter a valid WhatsApp number with country code, e.g. 919876543210.");
     if (draft.status === "PUBLISHED" && draft.image_urls.length === 0) return setError("Add at least one product image before publishing.");
     setSaving(true);
-    const payload = { ...draft, name: draft.name.trim(), slug, whatsapp_number: phone };
+    if (draft.pricing_slabs.some(row => !row.size_label.trim() || row.min_quantity < 1 || row.price <= 0 || (row.max_quantity !== null && row.max_quantity < row.min_quantity))) {
+      setSaving(false);
+      return setError("Check each pricing slab: size, quantities and price must be valid.");
+    }
+    const { pricing_slabs, ...itemFields } = draft;
+    const payload = {
+      ...itemFields, name: draft.name.trim(), slug, whatsapp_number: phone,
+      prices_include_gst: draft.prices_include_gst, shipping_included: draft.shipping_included,
+      custom_brand_tags_available: draft.custom_brand_tags_available,
+    };
+    let itemId = editingId;
     const result = editingId
       ? await supabase.from("wholesale_catalogue_items").update(payload).eq("id", editingId)
-      : await supabase.from("wholesale_catalogue_items").insert(payload);
+      : await supabase.from("wholesale_catalogue_items").insert(payload).select("id").single();
     if (result.error) setError(result.error.message);
     else {
-      setNotice("Catalogue item saved.");
-      closeEditor();
-      await load();
+      if (!itemId && "data" in result) itemId = result.data?.id ?? null;
+      if (itemId) {
+        const { error: clearError } = await supabase.from("wholesale_catalogue_pricing").delete().eq("catalogue_item_id", itemId);
+        if (clearError) setError(clearError.message);
+        else if (pricing_slabs.length) {
+          const { error: pricingError } = await supabase.from("wholesale_catalogue_pricing").insert(pricing_slabs.map((row, index) => ({
+            catalogue_item_id: itemId, size_label: row.size_label.trim(), min_quantity: row.min_quantity,
+            max_quantity: row.max_quantity, price: row.price, price_unit: row.price_unit, sort_order: index,
+          })));
+          if (pricingError) setError(pricingError.message);
+        }
+      }
+      if (!error) {
+        setNotice("Catalogue item and pricing saved.");
+        closeEditor();
+        await load();
+      }
     }
     setSaving(false);
   }
@@ -158,6 +202,25 @@ export default function WholesaleCatalogueAdminPage() {
         <label className="text-sm font-semibold text-slate-700">Display order<input className={inputClass} type="number" min="0" value={draft.sort_order} onChange={e=>setDraft(d=>({...d,sort_order:Number(e.target.value)}))}/></label>
         <label className="flex items-center gap-2 text-sm text-slate-700"><input type="checkbox" checked={draft.customizable} onChange={e=>setDraft(d=>({...d,customizable:e.target.checked}))}/> Customisation can be discussed</label>
         <label className="text-sm font-semibold text-slate-700">Visibility<select className={inputClass} value={draft.status} onChange={e=>setDraft(d=>({...d,status:e.target.value as Draft["status"]}))}><option value="DRAFT">Draft</option><option value="PUBLISHED">Published</option><option value="HIDDEN">Hidden</option></select></label>
+
+        <div className="sm:col-span-2 rounded-xl border border-[#D4AF37]/40 bg-[#fbfaf7] p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div><h3 className="text-sm font-extrabold text-[#071A35]">Wholesale pricing & MOQ</h3><p className="mt-1 text-xs text-slate-500">Add size-wise rates and quantity slabs. The lowest rate will appear as the card starting price.</p></div>
+            <button type="button" onClick={() => setDraft(d => ({ ...d, pricing_slabs: [...d.pricing_slabs, { size_label: "", min_quantity: 25, max_quantity: null, price: 0, price_unit: "PIECE", sort_order: d.pricing_slabs.length }] }))} className="rounded-lg border border-[#D4AF37] px-3 py-2 text-xs font-bold text-[#071A35]">+ Add pricing slab</button>
+          </div>
+          {draft.pricing_slabs.length === 0 ? <p className="mt-3 rounded-lg bg-white p-3 text-xs text-slate-500">No public pricing added. The product page will continue to invite customers to enquire for a quote.</p> : <div className="mt-3 space-y-3">{draft.pricing_slabs.map((slab, index) => <div key={index} className="grid gap-2 rounded-lg border border-slate-200 bg-white p-3 sm:grid-cols-6">
+            <label className="text-xs font-semibold text-slate-600 sm:col-span-2">Size / variant<input className={inputClass} value={slab.size_label} onChange={e=>setDraft(d=>({...d,pricing_slabs:d.pricing_slabs.map((r,i)=>i===index?{...r,size_label:e.target.value}:r)}))} placeholder="Small / Mini"/></label>
+            <label className="text-xs font-semibold text-slate-600">Min qty<input type="number" min="1" className={inputClass} value={slab.min_quantity} onChange={e=>setDraft(d=>({...d,pricing_slabs:d.pricing_slabs.map((r,i)=>i===index?{...r,min_quantity:Number(e.target.value)}:r)}))}/></label>
+            <label className="text-xs font-semibold text-slate-600">Max qty<input type="number" min="1" className={inputClass} placeholder="No limit" value={slab.max_quantity ?? ""} onChange={e=>setDraft(d=>({...d,pricing_slabs:d.pricing_slabs.map((r,i)=>i===index?{...r,max_quantity:e.target.value?Number(e.target.value):null}:r)}))}/></label>
+            <label className="text-xs font-semibold text-slate-600">Price (₹)<input type="number" min="0.01" step="0.01" className={inputClass} value={slab.price || ""} onChange={e=>setDraft(d=>({...d,pricing_slabs:d.pricing_slabs.map((r,i)=>i===index?{...r,price:Number(e.target.value)}:r)}))}/></label>
+            <div className="flex items-end gap-2"><select aria-label="Price unit" className={inputClass} value={slab.price_unit} onChange={e=>setDraft(d=>({...d,pricing_slabs:d.pricing_slabs.map((r,i)=>i===index?{...r,price_unit:e.target.value as PricingSlab["price_unit"]}:r)}))}><option value="PIECE">/ pc</option><option value="DOZEN">/ dozen</option><option value="PACK">/ pack</option></select><button type="button" aria-label="Remove pricing slab" onClick={()=>setDraft(d=>({...d,pricing_slabs:d.pricing_slabs.filter((_,i)=>i!==index)}))} className="mb-0.5 rounded-lg border border-red-100 p-2 text-red-600"><Trash2 size={15}/></button></div>
+          </div>)}</div>}
+          <div className="mt-4 grid gap-2 sm:grid-cols-2">
+            <label className="flex items-center gap-2 text-xs text-slate-700"><input type="checkbox" checked={draft.prices_include_gst} onChange={e=>setDraft(d=>({...d,prices_include_gst:e.target.checked}))}/> Prices include GST</label>
+            <label className="flex items-center gap-2 text-xs text-slate-700"><input type="checkbox" checked={draft.shipping_included} onChange={e=>setDraft(d=>({...d,shipping_included:e.target.checked}))}/> Shipping included</label>
+            <label className="flex items-center gap-2 text-xs text-slate-700"><input type="checkbox" checked={draft.custom_brand_tags_available} onChange={e=>setDraft(d=>({...d,custom_brand_tags_available:e.target.checked}))}/> Custom brand tags can be discussed</label>
+          </div>
+        </div>
         <div className="sm:col-span-2"><div className="flex items-center justify-between"><p className="text-sm font-semibold text-slate-700">Product images</p><label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold"><ImagePlus size={15}/> Add image<input type="file" accept="image/jpeg,image/png,image/webp" className="hidden" disabled={uploading || draft.image_urls.length >= 6} onChange={e=>{const file=e.target.files?.[0];if(file)void uploadImage(file);e.target.value="";}}/></label></div><p className="mt-1 text-xs text-slate-500">JPG, PNG or WEBP; max 5 MB each, up to 6 images.</p><div className="mt-3 grid grid-cols-3 gap-3 sm:grid-cols-6">{draft.image_urls.map((url,index)=><div key={url} className="relative aspect-square overflow-hidden rounded-lg bg-slate-100"><Image src={url} alt={draft.name || "Wholesale product"} fill sizes="120px" className="object-cover"/><button type="button" onClick={()=>setDraft(d=>({...d,image_urls:d.image_urls.filter((_,i)=>i!==index)}))} className="absolute right-1 top-1 rounded-full bg-white p-1 text-red-600"><X size={14}/></button></div>)}</div>{uploading&&<p className="mt-2 flex items-center gap-2 text-xs text-slate-500"><Loader2 size={14} className="animate-spin"/> Uploading image…</p>}</div>
       </div>
       <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"><button onClick={closeEditor} className="rounded-lg border px-4 py-2.5 text-sm font-semibold">Cancel</button><button onClick={()=>void save()} disabled={saving || uploading} className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#071A35] px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-60">{saving?<Loader2 size={16} className="animate-spin"/>:<Save size={16}/>} Save product</button></div>
