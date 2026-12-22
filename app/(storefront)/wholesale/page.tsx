@@ -149,21 +149,7 @@ export default async function WholesalePage() {
         <div className="mx-auto max-w-2xl text-center"><p className="text-xs font-bold uppercase tracking-[0.2em] text-[#A78325]">Our wholesale range</p><h2 className="mt-3 text-3xl font-black text-[#071A35] sm:text-4xl">Handmade hair accessories for your customers</h2><p className="mt-4 text-sm leading-7 text-slate-600">Build a collection that reflects your store and customers. Start with the styles you need and discuss customization with us.</p></div>
         <div className="mt-8 grid grid-cols-2 gap-3 sm:mt-10 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
           {catalogueItems.map(item => <div key={item.id} className="min-w-0"><CatalogueCard item={item}/></div>)}
-          {[
-            { title: "Tulip Scrunchies", description: "A new handmade scrunchie style is being prepared for the wholesale catalogue." },
-            { title: "Long-Tail Scrunchies", description: "Ask us about upcoming styles, colour options and bulk availability." },
-            { title: "Handmade Fabric Bows", description: "New bow styles for boutiques, resellers and gifting requirements." },
-          ].map((item) => <article key={item.title} className="flex min-h-full flex-col overflow-hidden rounded-2xl border border-dashed border-[#D4AF37]/70 bg-white">
-            <div className="flex aspect-square items-center justify-center bg-[#f5f1e8] px-5 text-center">
-              <div><Scissors className="mx-auto h-8 w-8 text-[#A78325]"/><p className="mt-3 text-xs font-bold uppercase tracking-[0.16em] text-[#A78325]">Coming soon</p></div>
-            </div>
-            <div className="flex flex-1 flex-col p-3 sm:p-4">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-[#A78325]">Upcoming style</p>
-              <h3 className="mt-1 text-sm font-extrabold text-[#071A35] sm:text-base">{item.title}</h3>
-              <p className="mt-2 flex-1 text-xs leading-5 text-slate-600">{item.description}</p>
-              <a href={`mailto:fablookhousehold@gmail.com?subject=${encodeURIComponent("Wholesale interest: " + item.title)}`} className="mt-3 inline-flex min-h-11 items-center justify-center rounded-lg border border-[#D4AF37] px-3 py-2 text-center text-xs font-bold text-[#071A35] hover:bg-[#D4AF37]/10">Ask about availability</a>
-            </div>
-          </article>)}
+
         </div>
       </section>
       <section className="border-y border-slate-200 bg-white"><div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20"><div className="max-w-2xl"><p className="text-xs font-bold uppercase tracking-[0.2em] text-[#A78325]">Made around your requirements</p><h2 className="mt-3 text-3xl font-black text-[#071A35] sm:text-4xl">Your ideas. Our handmade work.</h2><p className="mt-4 text-sm leading-7 text-slate-600">Have a colour palette, design reference or a particular style in mind? Tell us what you are looking for. We’ll discuss available materials and customization possibilities before confirming your order.</p></div><div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{benefits.map(({title,text,icon:Icon})=><div key={title} className="rounded-2xl border border-slate-200 bg-[#fbfaf7] p-5"><Icon className="h-6 w-6 text-[#A78325]"/><h3 className="mt-4 text-sm font-extrabold text-[#071A35]">{title}</h3><p className="mt-2 text-xs leading-5 text-slate-600">{text}</p></div>)}</div></div></section>
