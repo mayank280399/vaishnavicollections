@@ -27,7 +27,7 @@ async function fetchAll<T>(query: {
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const supabase = await createClient();
-  const [products, categories] = await Promise.all([
+  const [products, categories, wholesaleItems] = await Promise.all([
     fetchAll<{ id: string; slug: string; category_id: string | null; updated_at: string | null; visibility: string; online_enabled: boolean }>(supabase
       .from("products")
       .select("id, slug, category_id, updated_at, visibility, online_enabled")
