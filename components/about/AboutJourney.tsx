@@ -55,7 +55,7 @@ const milestones = [
 
 export default function AboutJourney() {
   return (
-    <section className="bg-[#F8F6F1] px-5 py-20 sm:px-8 sm:py-24 lg:px-10">
+    <section className="bg-[#F8F6F1] px-5 py-12 sm:px-8 sm:py-10 lg:px-10">
       <div className="mx-auto max-w-6xl">
         <div className="mx-auto max-w-2xl text-center">
           <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#C9A227]">
@@ -64,15 +64,15 @@ export default function AboutJourney() {
           <h2 className="mt-4 font-serif text-4xl leading-tight text-[#0B1F3A] sm:text-5xl">
             Every chapter shaped where we are today.
           </h2>
-          <p className="mt-5 text-base leading-7 text-[#0B1F3A]/60">
+          <p className="mt-4 text-base leading-7 text-[#0B1F3A]/60">
             What started with a few bedsheets slowly became something much
             bigger.
           </p>
         </div>
 
-        <div className="relative mt-16">
+        <div className="relative mt-4">
           <div className="absolute bottom-0 left-[18px] top-0 w-px bg-[#C9A227]/35 md:left-1/2 md:-translate-x-1/2" />
-          <div className="space-y-14 md:space-y-20">
+          <div className="space-y-8 md:space-y-12">
             {milestones.map((item, index) => {
               const Icon = item.icon;
               const isEven = index % 2 === 0;
@@ -80,7 +80,7 @@ export default function AboutJourney() {
               return (
                 <div
                   key={item.year}
-                  className="relative grid items-center gap-8 md:grid-cols-2 md:gap-20"
+                  className="relative grid items-center gap-6 md:grid-cols-2 md:gap-20"
                 >
                   <div
                     className={`pl-12 md:pl-0 ${
@@ -100,12 +100,12 @@ export default function AboutJourney() {
                     </p>
                   </div>
 
-                  <div className="absolute left-[7px] top-8 z-10 flex h-6 w-6 items-center justify-center rounded-full border-4 border-[#F8F6F1] bg-[#C9A227] md:left-1/2 md:top-1/2 md:-translate-x-1/2 md:-translate-y-1/2" aria-hidden="true">
+                  <div className="absolute left-[7px] top-6 z-10 flex h-6 w-6 items-center justify-center rounded-full border-4 border-[#F8F6F1] bg-[#C9A227] md:left-1/2 md:top-1/2 md:-translate-x-1/2 md:-translate-y-1/2" aria-hidden="true">
                     <div className="h-1.5 w-1.5 rounded-full bg-[#0B1F3A]" />
                   </div>
 
                   <div
-                    className={`rounded-[1.75rem] border border-[#0B1F3A]/10 bg-white p-6 shadow-sm sm:p-7 ${
+                    className={`rounded-[1.75rem] border border-[#0B1F3A]/10 bg-white p-6 shadow-sm sm:p-6 ${
                       isEven
                         ? "md:col-start-2 md:row-start-1"
                         : "md:col-start-1 md:row-start-1"
@@ -119,13 +119,13 @@ export default function AboutJourney() {
                         {item.label}
                       </span>
                     </div>
-                    <h4 className="mt-7 font-serif text-xl text-[#0B1F3A] sm:text-2xl">
+                    <h4 className="mt-4 font-serif text-xl text-[#0B1F3A] sm:text-2xl">
                       {item.cardTitle}
                     </h4>
                     <p className="mt-3 text-sm leading-7 text-[#0B1F3A]/55">
                       {item.cardText}
                     </p>
-                    <div className="mt-6 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#C9A227]">
+                    <div className="mt-4 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#C9A227]">
                       <span className="h-px w-8 bg-[#C9A227]" />
                       Chapter {String(index + 1).padStart(2, "0")}
                       <ArrowUpRight size={13} />
