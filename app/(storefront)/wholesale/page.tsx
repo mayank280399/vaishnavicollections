@@ -41,13 +41,12 @@ const faqs = [
 
 type CatalogueItem = {
   id: string;
+  slug: string;
   name: string | null;
   category: string | null;
-  description: string | null;
-  available_options: string | null;
-  customizable: boolean | null;
   image_urls: string[] | null;
   whatsapp_number: string | null;
+  wholesale_catalogue_pricing?: { price: number; price_unit: string; min_quantity: number }[];
 };
 
 function CatalogueCard({ item }: { item: CatalogueItem }) {
@@ -78,7 +77,10 @@ function CatalogueCard({ item }: { item: CatalogueItem }) {
       <div className="p-3 sm:p-4">
         <p className="text-[10px] font-bold uppercase tracking-wider text-[#A78325]">{item.category?.trim() || "Hair Accessories"}</p>
         <h3 className="mt-1 text-sm font-extrabold text-[#071A35] sm:text-base"><Link href={`/wholesale/${item.slug}`} className="hover:text-[#A78325]">{name}</Link></h3>
-        <div className="mt-4 grid grid-cols-2 gap-2">
+        <div className="mt-3 min-h-10">
+          {lowestPrice ? <><p className="text-sm font-extrabold text-[#A78325]">Starting from ₹{Number(lowestPrice.price).toLocaleString("en-IN")}/{unitLabel}</p><p className="mt-0.5 text-[11px] text-slate-500">MOQ: {minOrder} pcs</p></> : <p className="text-[11px] text-slate-500">Wholesale pricing on enquiry</p>}
+        </div>
+        <div className="mt-3 grid grid-cols-2 gap-2">
           <a href={enquiryUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 min-w-0 items-center justify-center rounded-lg bg-[#071A35] px-1.5 py-2 text-center text-[10px] font-bold leading-tight text-white transition hover:bg-[#102b50] sm:px-2 sm:text-xs">Enquire on WhatsApp</a>
           <Link href={`/wholesale/${item.slug}`} className="inline-flex min-h-10 min-w-0 items-center justify-center rounded-lg border border-[#D4AF37] px-1.5 py-2 text-center text-[10px] font-bold leading-tight text-[#071A35] transition hover:bg-[#D4AF37]/10 sm:px-2 sm:text-xs">View Details</Link>
         </div>
