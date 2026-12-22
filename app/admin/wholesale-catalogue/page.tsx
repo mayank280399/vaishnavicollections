@@ -10,6 +10,7 @@ type Item = {
   id: string;
   linked_product_id: string | null;
   name: string;
+  slug: string;
   category: string;
   description: string | null;
   available_options: string | null;
@@ -22,7 +23,7 @@ type Item = {
 };
 type Draft = Omit<Item, "id" | "created_at">;
 const emptyDraft: Draft = {
-  linked_product_id: null, name: "", category: "Scrunchies", description: "",
+  linked_product_id: null, name: "", slug: "", category: "Scrunchies", description: "",
   available_options: "", customizable: false, image_urls: [], whatsapp_number: "",
   sort_order: 0, status: "DRAFT",
 };
@@ -54,7 +55,7 @@ export default function WholesaleCatalogueAdminPage() {
 
   useEffect(() => { void load(); }, [load]);
 
-  function startNew() {
+  function makeSlug(value: string) {\n    return value.toLowerCase().normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 180);\n  }\n\n  function startNew() {
     setDraft({ ...emptyDraft, sort_order: items.length });
     setEditingId(null);
     setError("");
@@ -100,11 +101,11 @@ export default function WholesaleCatalogueAdminPage() {
     setError("");
     setNotice("");
     const phone = draft.whatsapp_number.replace(/\D/g, "");
-    if (!draft.name.trim()) return setError("Enter a product name.");
+    if (!draft.name.trim()) return setError("Enter a product name.");\n    const slug = makeSlug(draft.slug || draft.name);\n    if (!slug) return setError("Enter a valid URL slug.");
     if (!phone || phone.length < 10 || phone.length > 15) return setError("Enter a valid WhatsApp number with country code, e.g. 919876543210.");
     if (draft.status === "PUBLISHED" && draft.image_urls.length === 0) return setError("Add at least one product image before publishing.");
     setSaving(true);
-    const payload = { ...draft, name: draft.name.trim(), whatsapp_number: phone };
+    const payload = { ...draft, name: draft.name.trim(), slug, whatsapp_number: phone };
     const result = editingId
       ? await supabase.from("wholesale_catalogue_items").update(payload).eq("id", editingId)
       : await supabase.from("wholesale_catalogue_items").insert(payload);
@@ -140,8 +141,8 @@ export default function WholesaleCatalogueAdminPage() {
     {editingId !== null || draft !== emptyDraft ? <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
       <div className="mb-5 flex items-center justify-between"><h2 className="text-lg font-bold text-[#071A35]">{editingId ? "Edit catalogue product" : "New catalogue product"}</h2><button onClick={closeEditor} aria-label="Close editor" className="rounded-lg p-2 hover:bg-slate-100"><X size={18}/></button></div>
       <div className="grid gap-4 sm:grid-cols-2">
-        <label className="text-sm font-semibold text-slate-700">Product / design name *<input className={inputClass} value={draft.name} onChange={e=>setDraft(d=>({...d,name:e.target.value}))} placeholder="e.g. Tulip Scrunchie"/></label>
-        <label className="text-sm font-semibold text-slate-700">Category<select className={inputClass} value={draft.category} onChange={e=>setDraft(d=>({...d,category:e.target.value}))}>{["Scrunchies","Bows","Hair Clips","Other Hair Accessories"].map(v=><option key={v}>{v}</option>)}</select></label>
+        <label className="text-sm font-semibold text-slate-700">Product / design name *<input className={inputClass} value={draft.name} onChange={e=>setDraft(d=>({...d,name:e.target.value,slug:d.slug || makeSlug(e.target.value)}))} placeholder="e.g. Tulip Scrunchie"/></label>
+        <label className="text-sm font-semibold text-slate-700">URL slug *<input className={inputClass} value={draft.slug} onChange={e=>setDraft(d=>({...d,slug:e.target.value.toLowerCase().replace(/[^a-z0-9-]/g,"-").replace(/-+/g,"-").replace(/^-|-$/g,"")}))} placeholder="premium-satin-scrunchie"/><span className="mt-1 block text-xs font-normal text-slate-500">Page URL: /wholesale/{draft.slug || "your-product-slug"}</span></label>\n        <label className="text-sm font-semibold text-slate-700">Category<select className={inputClass} value={draft.category} onChange={e=>setDraft(d=>({...d,category:e.target.value}))}>{["Scrunchies","Bows","Hair Clips","Other Hair Accessories"].map(v=><option key={v}>{v}</option>)}</select></label>
         <label className="text-sm font-semibold text-slate-700 sm:col-span-2">Short description<textarea className={inputClass} rows={2} value={draft.description ?? ""} onChange={e=>setDraft(d=>({...d,description:e.target.value}))} placeholder="Briefly describe this design."/></label>
         <label className="text-sm font-semibold text-slate-700 sm:col-span-2">Available options<textarea className={inputClass} rows={2} value={draft.available_options ?? ""} onChange={e=>setDraft(d=>({...d,available_options:e.target.value}))} placeholder="e.g. Satin / organza; multiple colours; size options."/></label>
         <label className="text-sm font-semibold text-slate-700">WhatsApp number (with country code) *<input className={inputClass} value={draft.whatsapp_number} onChange={e=>setDraft(d=>({...d,whatsapp_number:e.target.value}))} placeholder="919876543210" inputMode="numeric"/></label>
@@ -153,7 +154,7 @@ export default function WholesaleCatalogueAdminPage() {
       <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"><button onClick={closeEditor} className="rounded-lg border px-4 py-2.5 text-sm font-semibold">Cancel</button><button onClick={()=>void save()} disabled={saving || uploading} className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#071A35] px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-60">{saving?<Loader2 size={16} className="animate-spin"/>:<Save size={16}/>} Save product</button></div>
     </section> : null}
     <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-      {loading ? <div className="flex items-center justify-center gap-2 p-12 text-sm text-slate-500"><Loader2 size={18} className="animate-spin"/> Loading catalogue…</div> : items.length === 0 ? <div className="p-10 text-center"><p className="font-semibold text-[#071A35]">No catalogue products yet</p><p className="mt-1 text-sm text-slate-500">Add your first design to start building the wholesale catalogue.</p></div> : <div className="divide-y divide-slate-100">{items.map(item=><article key={item.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center"><div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-slate-100">{item.image_urls?.[0]?<Image src={item.image_urls[0]} alt={item.name} fill sizes="80px" className="object-cover"/>:null}</div><div className="min-w-0 flex-1"><p className="font-bold text-[#071A35]">{item.name}</p><p className="text-xs text-slate-500">{item.category} · Order {item.sort_order}</p><p className="mt-1 line-clamp-1 text-xs text-slate-500">{item.description}</p></div><select aria-label={`Visibility for ${item.name}`} value={item.status} onChange={e=>void changeStatus(item,e.target.value as Item["status"])} className="rounded-lg border px-3 py-2 text-xs font-semibold"><option value="DRAFT">Draft</option><option value="PUBLISHED">Published</option><option value="HIDDEN">Hidden</option></select><button onClick={()=>startEdit(item)} className="inline-flex items-center justify-center gap-1 rounded-lg border px-3 py-2 text-xs font-semibold"><Pencil size={14}/> Edit</button><button onClick={()=>void remove(item)} aria-label={`Delete ${item.name}`} className="inline-flex items-center justify-center rounded-lg border border-red-100 px-3 py-2 text-red-600"><Trash2 size={14}/></button></article>)}</div>}
+      {loading ? <div className="flex items-center justify-center gap-2 p-12 text-sm text-slate-500"><Loader2 size={18} className="animate-spin"/> Loading catalogue…</div> : items.length === 0 ? <div className="p-10 text-center"><p className="font-semibold text-[#071A35]">No catalogue products yet</p><p className="mt-1 text-sm text-slate-500">Add your first design to start building the wholesale catalogue.</p></div> : <div className="divide-y divide-slate-100">{items.map(item=><article key={item.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center"><div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-slate-100">{item.image_urls?.[0]?<Image src={item.image_urls[0]} alt={item.name} fill sizes="80px" className="object-cover"/>:null}</div><div className="min-w-0 flex-1"><p className="font-bold text-[#071A35]">{item.name}</p><p className="text-xs text-slate-500">{item.category} · /wholesale/{item.slug} · Order {item.sort_order}</p><p className="mt-1 line-clamp-1 text-xs text-slate-500">{item.description}</p></div><select aria-label={`Visibility for ${item.name}`} value={item.status} onChange={e=>void changeStatus(item,e.target.value as Item["status"])} className="rounded-lg border px-3 py-2 text-xs font-semibold"><option value="DRAFT">Draft</option><option value="PUBLISHED">Published</option><option value="HIDDEN">Hidden</option></select><button onClick={()=>startEdit(item)} className="inline-flex items-center justify-center gap-1 rounded-lg border px-3 py-2 text-xs font-semibold"><Pencil size={14}/> Edit</button><button onClick={()=>void remove(item)} aria-label={`Delete ${item.name}`} className="inline-flex items-center justify-center rounded-lg border border-red-100 px-3 py-2 text-red-600"><Trash2 size={14}/></button></article>)}</div>}
     </section>
   </main>;
 }
