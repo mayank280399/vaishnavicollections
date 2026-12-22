@@ -54,6 +54,18 @@ function CatalogueCard({ item }: { item: CatalogueItem }) {
   const images = Array.isArray(item.image_urls)
     ? item.image_urls.filter((url): url is string => typeof url === "string" && /^https?:\/\//i.test(url))
     : [];
+  const priceSlabs = Array.isArray(item.wholesale_catalogue_pricing)
+    ? item.wholesale_catalogue_pricing.filter((slab) => Number.isFinite(Number(slab.price)) && Number(slab.price) > 0)
+    : [];
+  const lowestPrice = priceSlabs.length
+    ? [...priceSlabs].sort((a, b) => Number(a.price) - Number(b.price))[0]
+    : null;
+  const unitLabel = lowestPrice?.price_unit === "DOZEN"
+    ? "dozen"
+    : lowestPrice?.price_unit === "PACK"
+      ? "pack"
+      : "pc";
+  const minOrder = lowestPrice?.min_quantity ?? null;
   const phone = (item.whatsapp_number ?? "").replace(/\D/g, "");
   const message = [
     "Hello Vaishnavi Collections,",
