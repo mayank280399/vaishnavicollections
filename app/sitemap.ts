@@ -38,6 +38,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .select("id, slug, parent_id, updated_at, category_type, active, show_subcategory")
       .eq("category_type", "PRODUCT")
       .eq("active", true)),
+    fetchAll<{ slug: string; updated_at: string | null }>(supabase
+      .from("wholesale_catalogue_items")
+      .select("slug, updated_at")
+      .eq("status", "PUBLISHED")),
   ]);
 
   const imageProductIds = products.map((product) => product.id);
@@ -53,9 +57,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     imageRows.flat().filter((image) => Boolean(image.image_url?.trim())).map((image) => image.product_id),
   );
 
-  return buildSitemapEntries({
-    siteUrl: getSiteUrl(),
+  const siteUrl = getSiteUrl();
+  const baseEntries = buildSitemapEntries({
+    siteUrl,
     categories,
     products: products.map((product) => ({ ...product, hasPublicImage: productsWithImages.has(product.id) })),
   });
+  const wholesaleEntries = wholesaleItems
+    .filter((item) => Boolean(item.slug?.trim()))
+    .map((item) => ({
+      url: `${siteUrl}/wholesale/${encodeURIComponent(item.slug)}`,
+      ...(item.updated_at ? { lastModified: new Date(item.updated_at) } : {}),
+    }));
+  return [...baseEntries, ...wholesaleEntries];
 }
