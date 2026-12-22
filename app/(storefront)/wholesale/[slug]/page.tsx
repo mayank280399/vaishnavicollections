@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -34,7 +33,7 @@ async function getItem(slug: string): Promise<Item | null> {
 }
 
 function validImages(urls: string[] | null): string[] {
-  return Array.isArray(urls) ? urls.filter((url): url is string => typeof url === "string" && /^https?:\\/\\//i.test(url)) : [];
+  return Array.isArray(urls) ? urls.filter((url): url is string => typeof url === "string" && /^https?:\/\//i.test(url)) : [];
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -62,16 +61,16 @@ export default async function WholesaleProductPage({ params }: { params: Promise
   const name = item.name?.trim() || "Handmade Hair Accessory";
   const category = item.category?.trim() || "Hair Accessories";
   const images = validImages(item.image_urls);
-  const phone = (item.whatsapp_number ?? "").replace(/\\D/g, "");
+  const phone = (item.whatsapp_number ?? "").replace(/\D/g, "");
   const message = [
     "Hello Vaishnavi Collections,",
     "",
     `I’m interested in the wholesale product: ${name}.`,
     "Please share the wholesale pricing, MOQ, available colours/designs and bulk order details.",
-  ].join("\\n");
+  ].join("\n");
   const enquiryUrl = phone ? `https://wa.me/${phone}?text=${encodeURIComponent(message)}` : `https://wa.me/?text=${encodeURIComponent(message)}`;
   const description = item.description?.trim() || `Explore ${name} from the Vaishnavi Collections handmade hair accessories wholesale range. Contact us to discuss bulk quantities, available options and pricing.`;
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\\/$/, "") || "https://vaishnavicollections.co.in";
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || "https://vaishnavicollections.co.in";
   const pageUrl = `${siteUrl}/wholesale/${encodeURIComponent(item.slug)}`;
   const structuredData = {
     "@context": "https://schema.org",
@@ -92,7 +91,7 @@ export default async function WholesaleProductPage({ params }: { params: Promise
           <Link href="/wholesale" className="hover:text-[#A78325]">Wholesale</Link><span>/</span>
           <span className="font-semibold text-[#071A35]">{name}</span>
         </nav>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\\\u003c") }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
         <div className="grid gap-8 lg:grid-cols-2 lg:gap-14">
           <WholesaleProductGallery name={name} images={images} />
           <div className="flex flex-col justify-center">
