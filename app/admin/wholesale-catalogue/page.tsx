@@ -150,18 +150,20 @@ export default function WholesaleCatalogueAdminPage() {
     if (result.error) setError(result.error.message);
     else {
       if (!itemId && "data" in result) itemId = result.data?.id ?? null;
+      let pricingSaveError: string | null = null;
       if (itemId) {
         const { error: clearError } = await supabase.from("wholesale_catalogue_pricing").delete().eq("catalogue_item_id", itemId);
-        if (clearError) setError(clearError.message);
+        if (clearError) pricingSaveError = clearError.message;
         else if (pricing_slabs.length) {
           const { error: pricingError } = await supabase.from("wholesale_catalogue_pricing").insert(pricing_slabs.map((row, index) => ({
             catalogue_item_id: itemId, size_label: row.size_label.trim(), min_quantity: row.min_quantity,
             max_quantity: row.max_quantity, price: row.price, price_unit: row.price_unit, sort_order: index,
           })));
-          if (pricingError) setError(pricingError.message);
+          if (pricingError) pricingSaveError = pricingError.message;
         }
       }
-      if (!error) {
+      if (pricingSaveError) setError(pricingSaveError);
+      else {
         setNotice("Catalogue item and pricing saved.");
         closeEditor();
         await load();
