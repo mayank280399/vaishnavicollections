@@ -9,6 +9,7 @@ import AboutMoreThanStore from "@/components/about/AboutMoreThanStore";
 import AboutNewBeginning from "@/components/about/AboutNewBeginning";
 import AboutStats from "@/components/about/AboutStats";
 import AboutValues from "@/components/about/AboutValues";
+import AboutWholesaleJourney from "@/components/about/AboutWholesaleJourney";
 import { createPublicClient } from "@/lib/supabase/public-server";
 import type { Metadata } from "next";
 
@@ -76,6 +77,7 @@ export default async function AboutPage() {
       <AboutGrowingWithCustomers categories={categories ?? []} />
       <AboutMadeByUs />
       <AboutBusinessToday />
+      <AboutWholesaleJourney />
       <AboutValues />
       <AboutMoreThanStore />
       <AboutCTA />
