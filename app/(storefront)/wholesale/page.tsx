@@ -78,10 +78,10 @@ function CatalogueCard({ item }: { item: CatalogueItem }) {
       <div className="p-3 sm:p-4">
         <p className="text-[10px] font-bold uppercase tracking-wider text-[#A78325]">{item.category?.trim() || "Hair Accessories"}</p>
         <h3 className="mt-1 text-sm font-extrabold text-[#071A35] sm:text-base"><Link href={`/wholesale/${item.slug}`} className="hover:text-[#A78325]">{name}</Link></h3>
-        {item.description?.trim() ? <p className="mt-2 line-clamp-3 text-xs leading-5 text-slate-600">{item.description.trim()}</p> : null}
-        {item.available_options?.trim() ? <p className="mt-2 text-xs leading-5 text-slate-500"><span className="font-semibold text-slate-700">Options:</span> {item.available_options.trim()}</p> : null}
-        {item.customizable ? <p className="mt-2 text-[11px] font-semibold text-emerald-700">Customisation can be discussed</p> : null}
-        <div className="mt-4 grid gap-2"><a href={enquiryUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 w-full items-center justify-center rounded-lg bg-[#071A35] px-3 py-2 text-center text-xs font-bold text-white transition hover:bg-[#102b50]">Enquire on WhatsApp</a><Link href={`/wholesale/${item.slug}`} className="inline-flex min-h-10 w-full items-center justify-center rounded-lg border border-[#D4AF37] px-3 py-2 text-center text-xs font-bold text-[#071A35] transition hover:bg-[#D4AF37]/10">View Product Details</Link></div>
+        <div className="mt-4 grid grid-cols-2 gap-2">
+          <a href={enquiryUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 min-w-0 items-center justify-center rounded-lg bg-[#071A35] px-1.5 py-2 text-center text-[10px] font-bold leading-tight text-white transition hover:bg-[#102b50] sm:px-2 sm:text-xs">Enquire on WhatsApp</a>
+          <Link href={`/wholesale/${item.slug}`} className="inline-flex min-h-10 min-w-0 items-center justify-center rounded-lg border border-[#D4AF37] px-1.5 py-2 text-center text-[10px] font-bold leading-tight text-[#071A35] transition hover:bg-[#D4AF37]/10 sm:px-2 sm:text-xs">View Details</Link>
+        </div>
       </div>
     </article>
   );
