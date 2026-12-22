@@ -34,14 +34,14 @@ create policy "wholesale_catalogue_admin_manage"
     exists (
       select 1 from public.profiles p
       where p.id = auth.uid()
-        and upper(coalesce(p.role, '')) in ('OWNER', 'ADMIN')
+        and upper(coalesce(p.role::text, '')) in ('OWNER', 'ADMIN')
     )
   )
   with check (
     exists (
       select 1 from public.profiles p
       where p.id = auth.uid()
-        and upper(coalesce(p.role, '')) in ('OWNER', 'ADMIN')
+        and upper(coalesce(p.role::text, '')) in ('OWNER', 'ADMIN')
     )
   );
 
