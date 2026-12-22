@@ -15,13 +15,25 @@ type Item = {
   customizable: boolean | null;
   image_urls: string[] | null;
   whatsapp_number: string | null;
+  prices_include_gst: boolean | null;
+  shipping_included: boolean | null;
+  custom_brand_tags_available: boolean | null;
+};
+type PricingSlab = {
+  id: string;
+  size_label: string;
+  min_quantity: number;
+  max_quantity: number | null;
+  price: number;
+  price_unit: "PIECE" | "DOZEN" | "PACK";
+  sort_order: number;
 };
 
 async function getItem(slug: string): Promise<Item | null> {
   const supabase = createPublicClient();
   const { data, error } = await supabase
     .from("wholesale_catalogue_items")
-    .select("id, slug, name, category, description, available_options, customizable, image_urls, whatsapp_number")
+    .select("id, slug, name, category, description, available_options, customizable, image_urls, whatsapp_number, prices_include_gst, shipping_included, custom_brand_tags_available")
     .eq("slug", slug)
     .eq("status", "PUBLISHED")
     .maybeSingle();
@@ -61,6 +73,9 @@ export default async function WholesaleProductPage({ params }: { params: Promise
   const name = item.name?.trim() || "Handmade Hair Accessory";
   const category = item.category?.trim() || "Hair Accessories";
   const images = validImages(item.image_urls);
+  const supabase = createPublicClient();
+  const { data: pricingRows } = await supabase.from("wholesale_catalogue_pricing").select("*").eq("catalogue_item_id", item.id).order("sort_order", { ascending: true });
+  const pricing = (pricingRows ?? []) as PricingSlab[];
   const phone = (item.whatsapp_number ?? "").replace(/\D/g, "");
   const message = [
     "Hello Vaishnavi Collections,",
@@ -98,6 +113,16 @@ export default async function WholesaleProductPage({ params }: { params: Promise
             <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#A78325]">{category} · Wholesale</p>
             <h1 className="mt-3 text-3xl font-black tracking-tight text-[#071A35] sm:text-4xl">{name}</h1>
             <p className="mt-5 text-sm leading-7 text-slate-600">{description}</p>
+            {pricing.length ? <section className="mt-6 rounded-2xl border border-[#D4AF37]/50 bg-white p-4 sm:p-5">
+              <h2 className="text-base font-extrabold text-[#071A35]">Wholesale price list</h2>
+              <p className="mt-1 text-xs text-slate-500">Rates depend on size and order quantity.</p>
+              <div className="mt-4 overflow-x-auto"><table className="w-full min-w-[420px] text-left text-xs">
+                <thead><tr className="border-b border-slate-200 text-slate-500"><th className="pb-3 pr-3 font-semibold">Size</th><th className="pb-3 pr-3 font-semibold">Quantity</th><th className="pb-3 font-semibold">Price</th></tr></thead>
+                <tbody>{pricing.map(row => <tr key={row.id} className="border-b border-slate-100 last:border-0"><td className="py-3 pr-3 font-semibold text-[#071A35]">{row.size_label}</td><td className="py-3 pr-3 text-slate-600">{row.min_quantity}–{row.max_quantity ?? "Above"} pcs</td><td className="py-3 font-extrabold text-[#A78325]">₹{Number(row.price).toLocaleString("en-IN")} / {row.price_unit === "DOZEN" ? "dozen" : row.price_unit === "PACK" ? "pack" : "pc"}</td></tr>)}</tbody>
+              </table></div>
+              <p className="mt-3 text-[11px] leading-5 text-slate-500">Prices {item.prices_include_gst ? "include" : "exclude"} GST and {item.shipping_included ? "include" : "exclude"} shipping. Confirm the final quote before placing an order.</p>
+              {item.customizable || item.custom_brand_tags_available ? <p className="mt-2 text-[11px] leading-5 text-slate-500">{item.customizable ? "Custom colours and sizes can be discussed. " : ""}{item.custom_brand_tags_available ? "Custom brand tags can also be discussed." : ""}</p> : null}
+            </section> : null}
             {item.available_options?.trim() ? <div className="mt-6 rounded-xl border border-slate-200 bg-white p-4"><h2 className="text-sm font-bold text-[#071A35]">Available options</h2><p className="mt-2 text-sm leading-6 text-slate-600">{item.available_options.trim()}</p></div> : null}
             <div className="mt-5 flex flex-wrap gap-3 text-xs font-semibold text-slate-600">
               <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-2"><Scissors size={15} className="text-[#A78325]"/> Handmade range</span>
