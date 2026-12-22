@@ -136,8 +136,8 @@ export default async function WholesaleProductPage({ params }: { params: Promise
             <p className="mt-4 text-xs leading-5 text-slate-500">Wholesale pricing, minimum quantities, availability and production timelines are confirmed after we understand your requirement.</p>
           </div>
         </div>
-        <section className="mt-14 rounded-2xl border border-slate-200 bg-white p-6 sm:p-8">
-          <div className="flex items-start gap-3"><CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#A78325]"/><div><h2 className="text-lg font-extrabold text-[#071A35]">Looking for this design in bulk?</h2><p className="mt-2 text-sm leading-6 text-slate-600">Share your required quantity, preferred colours and any design references. We’ll discuss available options and confirm pricing and feasibility.</p><a href={enquiryUrl} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex text-sm font-bold text-[#071A35] underline decoration-[#D4AF37] decoration-2 underline-offset-4">Send your product enquiry on WhatsApp</a></div></div>
+        <section className="mt-14 rounded-2xl border border-[#D4AF37]/40 bg-white p-6 sm:p-8">
+          <div className="flex items-start gap-3"><CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#A78325]"/><div><h2 className="text-lg font-extrabold text-[#071A35]">Would you like to check the fabric first?</h2><p className="mt-2 text-sm leading-6 text-slate-600">If you would prefer to assess the fabric and finish before placing a bulk order, ask us about paid sample-pack availability. Sample options and charges can be confirmed based on the selected design.</p></div></div>
         </section>
       </div>
     </main>
