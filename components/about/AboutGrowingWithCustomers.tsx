@@ -19,7 +19,7 @@ export default function AboutGrowingWithCustomers({
   categories,
 }: AboutGrowingWithCustomersProps) {
   return (
-    <section className="bg-[#F8F6F1] px-5 py-20 sm:px-8 sm:py-24 lg:px-10">
+    <section className="bg-[#F8F6F1] px-5 py-12 sm:px-8 sm:py-10 lg:px-10">
       <div className="mx-auto max-w-7xl">
         <div className="max-w-2xl">
           <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#C9A227]">
@@ -30,14 +30,14 @@ export default function AboutGrowingWithCustomers({
             Our collection grew as our understanding grew.
           </h2>
 
-          <p className="mt-5 text-base leading-8 text-[#0B1F3A]/60 sm:text-lg">
+          <p className="mt-4 text-base leading-8 text-[#0B1F3A]/60 sm:text-lg">
             We didn't want to remain limited to just one type of product. As
             different seasons, occasions and customer needs came around, we
             gradually expanded what we offer.
           </p>
         </div>
 
-        <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {categories.map((category) => (
             <Link
               key={category.id}
@@ -79,7 +79,7 @@ export default function AboutGrowingWithCustomers({
           ))}
         </div>
 
-        <div className="mt-8 rounded-3xl border border-[#0B1F3A]/10 bg-white p-6 sm:p-8">
+        <div className="mt-4 rounded-3xl border border-[#0B1F3A]/10 bg-white p-6 sm:p-6">
           <p className="text-sm leading-7 text-[#0B1F3A]/65">
             From{" "}
             <strong className="text-[#0B1F3A]">Navratri products</strong> and{" "}
