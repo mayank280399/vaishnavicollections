@@ -95,7 +95,7 @@ export default async function WholesalePage() {
     const supabase = createPublicClient();
     const { data, error } = await supabase
       .from("wholesale_catalogue_items")
-      .select("id, slug, name, category, description, available_options, customizable, image_urls, whatsapp_number")
+      .select("id, slug, name, category, image_urls, whatsapp_number, wholesale_catalogue_pricing(price, price_unit, min_quantity)")
       .eq("status", "PUBLISHED")
       .order("sort_order", { ascending: true })
       .order("created_at", { ascending: false });
