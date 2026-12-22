@@ -37,14 +37,14 @@ export default function AboutGrowingWithCustomers({
           </p>
         </div>
 
-        <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          {categories.map((category) => (
+        <div className="mt-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
+          {categories.map((category, index) => (
             <Link
               key={category.id}
               href={`/products?category=${category.slug}`}
-              className="group relative overflow-hidden rounded-3xl bg-[#0B1F3A]"
+              className={`group relative overflow-hidden rounded-2xl bg-[#0B1F3A] sm:rounded-3xl ${categories.length % 2 === 1 && index === categories.length - 1 ? "col-span-2 w-1/2 justify-self-center lg:col-span-1 lg:w-auto" : ""}`}
             >
-              <div className="relative aspect-[4/5]">
+              <div className="relative aspect-[4/4.5] sm:aspect-[4/5]">
                 {category.image_url ? (
                   <Image
                     src={category.image_url}
@@ -59,17 +59,17 @@ export default function AboutGrowingWithCustomers({
 
                 <div className="absolute inset-0 bg-gradient-to-t from-[#0B1F3A] via-[#0B1F3A]/20 to-transparent" />
 
-                <div className="absolute bottom-0 left-0 right-0 p-5">
-                  <p className="font-serif text-xl text-white">
+                <div className="absolute bottom-0 left-0 right-0 p-3 sm:p-5">
+                  <p className="font-serif text-base text-white sm:text-xl">
                     {category.name}
                   </p>
 
                   <div className="mt-2 flex items-center justify-between">
-                    <span className="text-xs text-white/60">
+                    <span className="text-[10px] text-white/60 sm:text-xs">
                       Explore collection
                     </span>
 
-                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#C9A227] text-[#0B1F3A] transition-transform group-hover:rotate-45">
+                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#C9A227] text-[#0B1F3A] transition-transform group-hover:rotate-45 sm:h-8 sm:w-8">
                       <ArrowUpRight size={15} />
                     </span>
                   </div>
