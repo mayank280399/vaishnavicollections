@@ -92,9 +92,9 @@ function CatalogueCard({ item }: { item: CatalogueItem }) {
         <div className="mt-3 min-h-10">
           {lowestPrice ? <><p className="text-sm font-extrabold text-[#A78325]">Starting from ₹{Number(lowestPrice.price).toLocaleString("en-IN")}/{unitLabel}</p><p className="mt-0.5 text-[11px] text-slate-500">MOQ: {minOrder} pcs</p></> : <p className="text-[11px] text-slate-500">Wholesale pricing on enquiry</p>}
         </div>
-        <div className="mt-3 grid grid-cols-2 gap-2">
-          <a href={enquiryUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 min-w-0 items-center justify-center rounded-lg bg-[#071A35] px-1.5 py-2 text-center text-[10px] font-bold leading-tight text-white transition hover:bg-[#102b50] sm:px-2 sm:text-xs">Enquire on WhatsApp</a>
-          <Link href={`/wholesale/${item.slug}`} className="inline-flex min-h-10 min-w-0 items-center justify-center rounded-lg border border-[#D4AF37] px-1.5 py-2 text-center text-[10px] font-bold leading-tight text-[#071A35] transition hover:bg-[#D4AF37]/10 sm:px-2 sm:text-xs">View Details</Link>
+        <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <a href={enquiryUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 min-w-0 items-center justify-center rounded-lg bg-[#071A35] px-3 py-2 text-center text-xs font-bold leading-tight text-white transition hover:bg-[#102b50]">Enquire on WhatsApp</a>
+          <Link href={`/wholesale/${item.slug}`} className="inline-flex min-h-11 min-w-0 items-center justify-center rounded-lg border border-[#D4AF37] px-3 py-2 text-center text-xs font-bold leading-tight text-[#071A35] transition hover:bg-[#D4AF37]/10">View Details</Link>
         </div>
       </div>
     </article>
@@ -145,7 +145,7 @@ export default async function WholesalePage() {
           </div>
         </div>
       </section>
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+      <section id="wholesale-catalogue" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
         <div className="mx-auto max-w-2xl text-center"><p className="text-xs font-bold uppercase tracking-[0.2em] text-[#A78325]">Our wholesale range</p><h2 className="mt-3 text-3xl font-black text-[#071A35] sm:text-4xl">Handmade hair accessories for your customers</h2><p className="mt-4 text-sm leading-7 text-slate-600">Build a collection that reflects your store and customers. Start with the styles you need and discuss customization with us.</p></div>
         <div className="mt-8 grid grid-cols-2 gap-3 sm:mt-10 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
           {catalogueItems.map(item => <div key={item.id} className="min-w-0"><CatalogueCard item={item}/></div>)}
