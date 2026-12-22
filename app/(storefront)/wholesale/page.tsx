@@ -77,11 +77,11 @@ function CatalogueCard({ item }: { item: CatalogueItem }) {
       </div>
       <div className="p-3 sm:p-4">
         <p className="text-[10px] font-bold uppercase tracking-wider text-[#A78325]">{item.category?.trim() || "Hair Accessories"}</p>
-        <h3 className="mt-1 text-sm font-extrabold text-[#071A35] sm:text-base">{name}</h3>
+        <h3 className="mt-1 text-sm font-extrabold text-[#071A35] sm:text-base"><Link href={`/wholesale/${item.slug}`} className="hover:text-[#A78325]">{name}</Link></h3>
         {item.description?.trim() ? <p className="mt-2 line-clamp-3 text-xs leading-5 text-slate-600">{item.description.trim()}</p> : null}
         {item.available_options?.trim() ? <p className="mt-2 text-xs leading-5 text-slate-500"><span className="font-semibold text-slate-700">Options:</span> {item.available_options.trim()}</p> : null}
         {item.customizable ? <p className="mt-2 text-[11px] font-semibold text-emerald-700">Customisation can be discussed</p> : null}
-        <a href={enquiryUrl} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-10 w-full items-center justify-center rounded-lg bg-[#071A35] px-3 py-2 text-center text-xs font-bold text-white transition hover:bg-[#102b50]">Enquire on WhatsApp</a>
+        <div className="mt-4 grid gap-2"><a href={enquiryUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 w-full items-center justify-center rounded-lg bg-[#071A35] px-3 py-2 text-center text-xs font-bold text-white transition hover:bg-[#102b50]">Enquire on WhatsApp</a><Link href={`/wholesale/${item.slug}`} className="inline-flex min-h-10 w-full items-center justify-center rounded-lg border border-[#D4AF37] px-3 py-2 text-center text-xs font-bold text-[#071A35] transition hover:bg-[#D4AF37]/10">View Product Details</Link></div>
       </div>
     </article>
   );
@@ -93,7 +93,7 @@ export default async function WholesalePage() {
     const supabase = createPublicClient();
     const { data, error } = await supabase
       .from("wholesale_catalogue_items")
-      .select("id, name, category, description, available_options, customizable, image_urls, whatsapp_number")
+      .select("id, slug, name, category, description, available_options, customizable, image_urls, whatsapp_number")
       .eq("status", "PUBLISHED")
       .order("sort_order", { ascending: true })
       .order("created_at", { ascending: false });
