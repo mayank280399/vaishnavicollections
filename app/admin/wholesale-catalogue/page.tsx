@@ -80,18 +80,22 @@ export default function WholesaleCatalogueAdminPage() {
     setError("");
     setNotice("");
   }
-  function startEdit(item: Item) {
+  async function startEdit(item: Item) {
     setEditorOpen(true);
+    setError("");
+    setNotice("");
     const { id, created_at, ...rest } = item;
-    const { data: slabs, error: slabError } = await supabase.from("wholesale_catalogue_pricing").select("*").eq("catalogue_item_id", id).order("sort_order", { ascending: true });
+    const { data: slabs, error: slabError } = await supabase
+      .from("wholesale_catalogue_pricing")
+      .select("*")
+      .eq("catalogue_item_id", id)
+      .order("sort_order", { ascending: true });
     if (slabError) setError(slabError.message);
     setDraft({ ...rest, image_urls: [...(item.image_urls ?? [])], pricing_slabs: (slabs ?? []).map(row => ({
       id: row.id, size_label: row.size_label, min_quantity: row.min_quantity, max_quantity: row.max_quantity,
       price: Number(row.price), price_unit: row.price_unit, sort_order: row.sort_order,
     })) });
     setEditingId(id);
-    setError("");
-    setNotice("");
   }
   function closeEditor() {
     setEditorOpen(false);
