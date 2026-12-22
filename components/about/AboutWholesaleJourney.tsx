@@ -22,9 +22,9 @@ const examples = [
 
 export default function AboutWholesaleJourney() {
   return (
-    <section className="bg-[#F8F6F1] px-5 py-20 sm:px-8 sm:py-24 lg:px-10">
+    <section className="bg-[#F8F6F1] px-5 py-12 sm:px-8 sm:py-10 lg:px-10">
       <div className="mx-auto max-w-7xl">
-        <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-end">
+        <div className="grid gap-5 lg:grid-cols-[0.9fr_1.1fr] lg:items-end">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#C9A227]">
               Growing Beyond Our Store
@@ -40,7 +40,7 @@ export default function AboutWholesaleJourney() {
               customers come with a design reference; others share the colours,
               sizes and quantities they need.
             </p>
-            <p className="mt-5 text-base leading-8 text-[#0B1F3A]/65 sm:text-lg">
+            <p className="mt-4 text-base leading-8 text-[#0B1F3A]/65 sm:text-lg">
               We discuss the requirement first, check what is feasible and then
               prepare the order. It is a growing part of our journey, and every
               enquiry helps us learn how to serve business buyers better.
@@ -48,11 +48,11 @@ export default function AboutWholesaleJourney() {
           </div>
         </div>
 
-        <div className="mt-10 grid gap-4 md:grid-cols-3">
+        <div className="mt-4 grid gap-4 md:grid-cols-3">
           {examples.map((item) => (
             <article
               key={item.destination}
-              className="rounded-3xl border border-[#0B1F3A]/10 bg-white p-6 shadow-sm sm:p-7"
+              className="rounded-3xl border border-[#0B1F3A]/10 bg-white p-6 shadow-sm sm:p-6"
             >
               <div className="flex items-center justify-between gap-3">
                 <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#0B1F3A] text-[#C9A227]">
@@ -62,7 +62,7 @@ export default function AboutWholesaleJourney() {
                   {item.status}
                 </span>
               </div>
-              <div className="mt-6 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.13em] text-[#A78325]">
+              <div className="mt-4 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.13em] text-[#A78325]">
                 <MapPin size={14} /> {item.destination}
               </div>
               <p className="mt-3 text-sm leading-7 text-[#0B1F3A]/65">
@@ -72,7 +72,7 @@ export default function AboutWholesaleJourney() {
           ))}
         </div>
 
-        <div className="mt-8 flex flex-col gap-5 rounded-3xl bg-[#0B1F3A] p-6 text-white sm:flex-row sm:items-center sm:justify-between sm:p-8">
+        <div className="mt-4 flex flex-col gap-5 rounded-3xl bg-[#0B1F3A] p-6 text-white sm:flex-row sm:items-center sm:justify-between sm:p-6">
           <div className="flex gap-4">
             <Scissors className="mt-1 shrink-0 text-[#C9A227]" size={23} />
             <div>
