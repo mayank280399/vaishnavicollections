@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { ImagePlus, Loader2, Pencil, Plus, Save, Trash2, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
@@ -31,10 +30,10 @@ const inputClass = "mt-1 w-full rounded-lg border border-slate-300 bg-white px-3
 
 export default function WholesaleCatalogueAdminPage() {
   const supabase = useMemo(() => createClient(), []);
-  const router = useRouter();
   const [items, setItems] = useState<Item[]>([]);
   const [draft, setDraft] = useState<Draft>(emptyDraft);
-  const [editingId, setEditingId] = useState<string | null>(null);\n  const [editorOpen, setEditorOpen] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editorOpen, setEditorOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -55,13 +54,19 @@ export default function WholesaleCatalogueAdminPage() {
 
   useEffect(() => { void load(); }, [load]);
 
-  function makeSlug(value: string) {\n    return value.toLowerCase().normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 180);\n  }\n\n  function startNew() {
+  function makeSlug(value: string) {
+    return value.toLowerCase().normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 180);
+  }
+
+  function startNew() {
+    setEditorOpen(true);
     setDraft({ ...emptyDraft, sort_order: items.length });
     setEditingId(null);
     setError("");
     setNotice("");
   }
   function startEdit(item: Item) {
+    setEditorOpen(true);
     const { id, created_at, ...rest } = item;
     setDraft({ ...rest, image_urls: [...(item.image_urls ?? [])] });
     setEditingId(id);
@@ -69,6 +74,7 @@ export default function WholesaleCatalogueAdminPage() {
     setNotice("");
   }
   function closeEditor() {
+    setEditorOpen(false);
     setEditingId(null);
     setDraft(emptyDraft);
   }
@@ -101,7 +107,9 @@ export default function WholesaleCatalogueAdminPage() {
     setError("");
     setNotice("");
     const phone = draft.whatsapp_number.replace(/\D/g, "");
-    if (!draft.name.trim()) return setError("Enter a product name.");\n    const slug = makeSlug(draft.slug || draft.name);\n    if (!slug) return setError("Enter a valid URL slug.");
+    if (!draft.name.trim()) return setError("Enter a product name.");
+    const slug = makeSlug(draft.slug || draft.name);
+    if (!slug) return setError("Enter a valid URL slug.");
     if (!phone || phone.length < 10 || phone.length > 15) return setError("Enter a valid WhatsApp number with country code, e.g. 919876543210.");
     if (draft.status === "PUBLISHED" && draft.image_urls.length === 0) return setError("Add at least one product image before publishing.");
     setSaving(true);
@@ -142,7 +150,8 @@ export default function WholesaleCatalogueAdminPage() {
       <div className="mb-5 flex items-center justify-between"><h2 className="text-lg font-bold text-[#071A35]">{editingId ? "Edit catalogue product" : "New catalogue product"}</h2><button onClick={closeEditor} aria-label="Close editor" className="rounded-lg p-2 hover:bg-slate-100"><X size={18}/></button></div>
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="text-sm font-semibold text-slate-700">Product / design name *<input className={inputClass} value={draft.name} onChange={e=>setDraft(d=>({...d,name:e.target.value,slug:d.slug || makeSlug(e.target.value)}))} placeholder="e.g. Tulip Scrunchie"/></label>
-        <label className="text-sm font-semibold text-slate-700">URL slug *<input className={inputClass} value={draft.slug} onChange={e=>setDraft(d=>({...d,slug:e.target.value.toLowerCase().replace(/[^a-z0-9-]/g,"-").replace(/-+/g,"-").replace(/^-|-$/g,"")}))} placeholder="premium-satin-scrunchie"/><span className="mt-1 block text-xs font-normal text-slate-500">Page URL: /wholesale/{draft.slug || "your-product-slug"}</span></label>\n        <label className="text-sm font-semibold text-slate-700">Category<select className={inputClass} value={draft.category} onChange={e=>setDraft(d=>({...d,category:e.target.value}))}>{["Scrunchies","Bows","Hair Clips","Other Hair Accessories"].map(v=><option key={v}>{v}</option>)}</select></label>
+        <label className="text-sm font-semibold text-slate-700">URL slug *<input className={inputClass} value={draft.slug} onChange={e=>setDraft(d=>({...d,slug:e.target.value.toLowerCase().replace(/[^a-z0-9-]/g,"-").replace(/-+/g,"-").replace(/^-|-$/g,"")}))} placeholder="premium-satin-scrunchie"/><span className="mt-1 block text-xs font-normal text-slate-500">Page URL: /wholesale/{draft.slug || "your-product-slug"}</span></label>
+        <label className="text-sm font-semibold text-slate-700">Category<select className={inputClass} value={draft.category} onChange={e=>setDraft(d=>({...d,category:e.target.value}))}>{["Scrunchies","Bows","Hair Clips","Other Hair Accessories"].map(v=><option key={v}>{v}</option>)}</select></label>
         <label className="text-sm font-semibold text-slate-700 sm:col-span-2">Short description<textarea className={inputClass} rows={2} value={draft.description ?? ""} onChange={e=>setDraft(d=>({...d,description:e.target.value}))} placeholder="Briefly describe this design."/></label>
         <label className="text-sm font-semibold text-slate-700 sm:col-span-2">Available options<textarea className={inputClass} rows={2} value={draft.available_options ?? ""} onChange={e=>setDraft(d=>({...d,available_options:e.target.value}))} placeholder="e.g. Satin / organza; multiple colours; size options."/></label>
         <label className="text-sm font-semibold text-slate-700">WhatsApp number (with country code) *<input className={inputClass} value={draft.whatsapp_number} onChange={e=>setDraft(d=>({...d,whatsapp_number:e.target.value}))} placeholder="919876543210" inputMode="numeric"/></label>
