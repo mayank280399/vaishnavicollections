@@ -68,6 +68,37 @@ export default function WholesalePage() {
       </section>
       <section className="border-y border-slate-200 bg-white"><div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20"><div className="max-w-2xl"><p className="text-xs font-bold uppercase tracking-[0.2em] text-[#A78325]">Made around your requirements</p><h2 className="mt-3 text-3xl font-black text-[#071A35] sm:text-4xl">Your ideas. Our handmade work.</h2><p className="mt-4 text-sm leading-7 text-slate-600">Have a colour palette, design reference or a particular style in mind? Tell us what you are looking for. We’ll discuss available materials and customization possibilities before confirming your order.</p></div><div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{benefits.map(({title,text,icon:Icon})=><div key={title} className="rounded-2xl border border-slate-200 bg-[#fbfaf7] p-5"><Icon className="h-6 w-6 text-[#A78325]"/><h3 className="mt-4 text-sm font-extrabold text-[#071A35]">{title}</h3><p className="mt-2 text-xs leading-5 text-slate-600">{text}</p></div>)}</div></div></section>
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20"><div className="mx-auto max-w-2xl text-center"><p className="text-xs font-bold uppercase tracking-[0.2em] text-[#A78325]">Simple process</p><h2 className="mt-3 text-3xl font-black text-[#071A35] sm:text-4xl">How wholesale orders work</h2></div><div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{steps.map(([num,title,desc])=><div key={num} className="rounded-2xl border border-slate-200 bg-white p-6"><span className="text-sm font-black text-[#A78325]">{num}</span><h3 className="mt-4 text-base font-extrabold text-[#071A35]">{title}</h3><p className="mt-2 text-sm leading-6 text-slate-600">{desc}</p></div>)}</div></section>
+      <section className="border-y border-slate-200 bg-[#f5f1e8]">
+        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+          <div className="grid gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:items-end">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#A78325]">Real order experience</p>
+              <h2 className="mt-3 text-3xl font-black text-[#071A35] sm:text-4xl">Bulk requirements we have worked on</h2>
+            </div>
+            <p className="max-w-2xl text-sm leading-7 text-slate-600 lg:ml-auto">
+              These examples reflect real customer requirements we have handled. They are shared to show the type of work we have experience with, not to promise fixed stock or turnaround times.
+            </p>
+          </div>
+          <div className="mt-9 grid gap-4 md:grid-cols-3">
+            <article className="rounded-3xl border border-slate-200 bg-white p-6">
+              <p className="text-xs font-bold uppercase tracking-[0.15em] text-[#A78325]">Chennai · Tamil Nadu</p>
+              <h3 className="mt-3 text-xl font-extrabold text-[#071A35]">200 scrunchies</h3>
+              <p className="mt-2 text-sm leading-6 text-slate-600">A bulk scrunchie requirement from a customer in Chennai.</p>
+            </article>
+            <article className="rounded-3xl border border-slate-200 bg-white p-6">
+              <p className="text-xs font-bold uppercase tracking-[0.15em] text-[#A78325]">Kanpur · Uttar Pradesh</p>
+              <h3 className="mt-3 text-xl font-extrabold text-[#071A35]">50 scrunchies</h3>
+              <p className="mt-2 text-sm leading-6 text-slate-600">A bulk order requirement for handmade scrunchies.</p>
+            </article>
+            <article className="rounded-3xl border border-slate-200 bg-white p-6">
+              <p className="text-xs font-bold uppercase tracking-[0.15em] text-[#A78325]">Himachal Pradesh</p>
+              <h3 className="mt-3 text-xl font-extrabold text-[#071A35]">Reference-based order</h3>
+              <p className="mt-2 text-sm leading-6 text-slate-600">A customer shared an Amazon design reference and requested different colours and sizes. Parcel pickup was completed the day after packing.</p>
+            </article>
+          </div>
+          <p className="mt-5 text-xs leading-5 text-slate-500">Customer-identifying details are not displayed. Pickup or dispatch is not described as delivery.</p>
+        </div>
+      </section>
       <section className="border-y border-slate-200 bg-white"><div className="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20"><div className="text-center"><p className="text-xs font-bold uppercase tracking-[0.2em] text-[#A78325]">Wholesale FAQs</p><h2 className="mt-3 text-3xl font-black text-[#071A35] sm:text-4xl">A few things you may want to know</h2></div><div className="mt-9 space-y-3">{faqs.map(([q,a])=><details key={q} className="group rounded-2xl border border-slate-200 bg-[#fbfaf7] p-5 open:bg-white"><summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-left text-sm font-bold text-[#071A35]">{q}<span className="text-xl text-[#A78325] transition group-open:rotate-45">+</span></summary><p className="mt-3 pr-6 text-sm leading-7 text-slate-600">{a}</p></details>)}</div></div></section>
       <section className="bg-[#071A35] px-4 py-16 text-center text-white sm:px-6 lg:px-8 lg:py-20"><div className="mx-auto max-w-3xl"><CheckCircle2 className="mx-auto h-9 w-9 text-[#D4AF37]"/><p className="mt-5 text-xs font-bold uppercase tracking-[0.2em] text-[#D4AF37]">Let’s discuss your requirement</p><h2 className="mt-3 text-3xl font-black sm:text-4xl">Ready to create your wholesale collection?</h2><p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-white/70">Send us the products, quantities, colours or design ideas you have in mind. We’ll get back to discuss the possibilities and pricing.</p><a href={email} className="mt-8 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#D4AF37] px-7 py-3 text-sm font-extrabold text-[#071A35] hover:bg-[#E6CB75]">Start a Wholesale Enquiry <ArrowRight size={17}/></a></div></section>
     </main>
