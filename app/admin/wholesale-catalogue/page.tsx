@@ -34,7 +34,7 @@ export default function WholesaleCatalogueAdminPage() {
   const router = useRouter();
   const [items, setItems] = useState<Item[]>([]);
   const [draft, setDraft] = useState<Draft>(emptyDraft);
-  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);\n  const [editorOpen, setEditorOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -138,7 +138,7 @@ export default function WholesaleCatalogueAdminPage() {
     </div>
     {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
     {notice && <p className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-700">{notice}</p>}
-    {editingId !== null || draft !== emptyDraft ? <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+    {editorOpen ? <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
       <div className="mb-5 flex items-center justify-between"><h2 className="text-lg font-bold text-[#071A35]">{editingId ? "Edit catalogue product" : "New catalogue product"}</h2><button onClick={closeEditor} aria-label="Close editor" className="rounded-lg p-2 hover:bg-slate-100"><X size={18}/></button></div>
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="text-sm font-semibold text-slate-700">Product / design name *<input className={inputClass} value={draft.name} onChange={e=>setDraft(d=>({...d,name:e.target.value,slug:d.slug || makeSlug(e.target.value)}))} placeholder="e.g. Tulip Scrunchie"/></label>
