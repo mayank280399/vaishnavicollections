@@ -2,14 +2,14 @@ import { House } from "lucide-react";
 
 export default function AboutHomeBeginning() {
   return (
-    <section className="bg-[#0B1F3A] px-5 py-20 text-white sm:px-8 sm:py-24 lg:px-10">
-      <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
+    <section className="bg-[#0B1F3A] px-5 py-12 text-white sm:px-8 sm:py-10 lg:px-10">
+      <div className="mx-auto grid max-w-7xl gap-6 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
         <div>
           <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-[#C9A227]/30 text-[#C9A227]">
             <House size={25} strokeWidth={1.5} />
           </div>
 
-          <p className="mt-7 text-xs font-semibold uppercase tracking-[0.25em] text-[#C9A227]">
+          <p className="mt-4 text-xs font-semibold uppercase tracking-[0.25em] text-[#C9A227]">
             Starting From Home
           </p>
 
@@ -28,7 +28,7 @@ export default function AboutHomeBeginning() {
             products, but reaching new customers was difficult.
           </p>
 
-          <p className="mt-6 text-base leading-8 text-white/70 sm:text-lg">
+          <p className="mt-4 text-base leading-8 text-white/70 sm:text-lg">
             We had products to offer, but we didn't have a proper place where
             someone could simply walk in, see the collection and choose what
             they liked.
@@ -41,7 +41,7 @@ export default function AboutHomeBeginning() {
             sales were essentially zero.
           </p>
 
-          <p className="mt-6 font-serif text-2xl leading-relaxed text-white sm:text-3xl">
+          <p className="mt-4 font-serif text-2xl leading-relaxed text-white sm:text-3xl">
             Instead of giving up, we understood what we were missing.
           </p>
 
