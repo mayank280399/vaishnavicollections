@@ -19,10 +19,10 @@ const products = [
   { title: "Hair Clips & Accessories", description: "Selected handmade hair accessories for boutiques, gift shops and resellers.", icon: PackageCheck },
 ];
 const benefits = [
-  { title: "Made in-house", text: "Handmade hair accessories prepared with care by our team.", icon: Scissors },
-  { title: "Customization options", text: "Discuss preferred colours, designs, materials and combinations.", icon: Palette },
-  { title: "For businesses", text: "Wholesale enquiries welcome from retailers, boutiques and resellers.", icon: Users },
-  { title: "Shipping across India", text: "Shipping options for eligible bulk orders across India.", icon: Truck },
+  { title: "Fabric & finishes", text: "Explore available satin, organza and other fabric variations across selected designs.", icon: Scissors },
+  { title: "Colours & assortments", text: "Ask about available shades, mixed-colour selections and colour combinations for bulk orders.", icon: Palette },
+  { title: "Design details", text: "Choose from selected styles and embellishments; options vary by product and availability.", icon: Sparkles },
+  { title: "Branding & packaging", text: "Custom brand tags and packaging requirements can be discussed for suitable orders.", icon: PackageCheck },
 ];
 const steps = [
   ["01", "Share your requirement", "Tell us the products, quantity, colours and styles you have in mind."],
@@ -133,7 +133,7 @@ export default async function WholesalePage() {
             <p className="mt-6 max-w-xl text-sm leading-7 text-white/75 sm:text-base">We make handmade scrunchies, bows and selected hair accessories for retailers, boutiques and resellers. Share your preferred colours, designs and quantities and let’s discuss what we can create for your business.</p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <a href={email} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#D4AF37] px-6 py-3 text-sm font-extrabold text-[#071A35] hover:bg-[#E6CB75]">Enquire for Wholesale Pricing <ArrowRight size={17} /></a>
-              <Link href="/handmade" className="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/25 px-6 py-3 text-sm font-bold text-white hover:border-[#D4AF37] hover:bg-white/5">Explore Handmade Collection</Link>
+              <Link href="/handmade" className="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/80 bg-white/5 px-6 py-3 text-sm font-bold text-white transition hover:border-white hover:bg-white hover:text-[#071A35]">Explore Handmade Collection</Link>
             </div>
             <p className="mt-4 text-xs text-white/55">Wholesale enquiries welcome from across India.</p>
           </div>
