@@ -39,6 +39,9 @@ export default async function Footer() {
     settings?.whatsapp_number ||
     settings?.primary_phone ||
     "";
+  const whatsappDigits = whatsapp.replace(/\\D/g, "");
+  const whatsappInternational = whatsappDigits.startsWith("91") ? whatsappDigits : `91${whatsappDigits}`;
+  const wholesaleEnquiryUrl = `https://wa.me/${whatsappInternational}?text=${encodeURIComponent("Hello Vaishnavi Collections, I would like to discuss a wholesale/bulk requirement. Please help me with product details, available colours, approximate quantities, pricing and catalogue options.")}`;
 
   const instagram =
     settings?.instagram_enabled
@@ -471,13 +474,15 @@ export default async function Footer() {
               </h3>
 
               <p className="mt-5 text-sm leading-6 text-white/55">
-                Looking for something specific or interested in a
-                made-to-order item? Get in touch with us and we'll be happy
-                to assist.
+                Need help with a retail order or planning a bulk purchase?
+                Contact us for product details, wholesale quotes, available
+                fabric and colour options, or to request catalogue assistance.
               </p>
 
-              <Link
-                href="/contact"
+              <a
+                href={wholesaleEnquiryUrl}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="
                   group
                   mt-5
@@ -500,13 +505,12 @@ export default async function Footer() {
                   hover:shadow-xl
                 "
               >
-                Contact Us
-
+                Discuss Your Bulk Requirement
                 <ArrowRight
                   size={15}
                   className="transition-transform duration-200 group-hover:translate-x-1"
                 />
-              </Link>
+              </a>
 
               <div className="mt-6 rounded-xl border border-white/10 bg-white/[0.03] p-4">
                 <div className="flex items-start gap-3">
