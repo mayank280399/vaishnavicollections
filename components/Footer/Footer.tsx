@@ -19,7 +19,7 @@ export default async function Footer() {
   const supabase = await createClient();
 
   const { data: settings, error } = await supabase
-    .from("app_settings")
+    .from("public_footer_settings")
     .select("*")
     .maybeSingle();
 
@@ -44,7 +44,7 @@ export default async function Footer() {
     settings?.customer_support_phone ||
     settings?.primary_phone ||
     "";
-  const whatsappDigits = whatsapp.replace(/\\D/g, "");
+  const whatsappDigits = whatsapp.replace(/\D/g, "");
   const whatsappInternational = whatsappDigits.startsWith("91") ? whatsappDigits : `91${whatsappDigits}`;
   const wholesaleEnquiryUrl = whatsappDigits
     ? `https://wa.me/${whatsappInternational}?text=${encodeURIComponent("Hello Vaishnavi Collections, I would like to discuss a wholesale/bulk requirement. Please help me with product details, available colours, approximate quantities, pricing and catalogue options.")}`
