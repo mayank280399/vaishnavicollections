@@ -905,6 +905,19 @@ function HoursSection({ settings, update }: SectionProps) {
         description="Display your shop's opening hours throughout the application."
       />
 
+      <div className="mt-6 grid gap-5 rounded-xl border border-gray-200 bg-gray-50 p-4 sm:grid-cols-2">
+        <Field label="Physical Shop Opens">
+          <Input type="time" value={settings.shop_open_time} onChange={(value) => update("shop_open_time", value)} />
+        </Field>
+        <Field label="Physical Shop Closes">
+          <Input type="time" value={settings.shop_close_time} onChange={(value) => update("shop_close_time", value)} />
+        </Field>
+        <div className="space-y-3 sm:col-span-2">
+          <Toggle checked={settings.online_enquiries_24_hours} onChange={(value) => update("online_enquiries_24_hours", value)} label="Online Enquiries Available 24 Hours" description="Customers can send enquiries at any time; replies may be handled during operating hours." />
+          <Toggle checked={settings.online_shopping_24_hours} onChange={(value) => update("online_shopping_24_hours", value)} label="Online Shopping Available 24 Hours" description="The website accepts online shopping orders around the clock." />
+        </div>
+      </div>
+
       <div className="mt-6 overflow-hidden rounded-lg border border-gray-200">
         <div className="hidden grid-cols-[1fr_1fr_1fr] gap-4 border-b border-gray-200 bg-gray-50 px-4 py-3 text-xs font-semibold uppercase tracking-wide text-gray-500 sm:grid">
           <div>Day</div>
