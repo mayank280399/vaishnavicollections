@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { createPublicClient } from "@/lib/supabase/public-server";
-import { ArrowRight, CheckCircle2, Palette, PackageCheck, Scissors, Store, Truck, Users } from "lucide-react";
+import { ArrowRight, CheckCircle2, Palette, PackageCheck, Scissors, Store, Truck } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Handmade Hair Accessories Wholesale & Bulk Orders | Vaishnavi Collections",
