@@ -18,6 +18,9 @@ type Item = {
   whatsapp_number: string;
   sort_order: number;
   status: "DRAFT" | "PUBLISHED" | "HIDDEN";
+  prices_include_gst?: boolean | null;
+  shipping_included?: boolean | null;
+  custom_brand_tags_available?: boolean | null;
   created_at: string;
 };
 type PricingSlab = {
@@ -91,10 +94,13 @@ export default function WholesaleCatalogueAdminPage() {
       .eq("catalogue_item_id", id)
       .order("sort_order", { ascending: true });
     if (slabError) setError(slabError.message);
-    setDraft({ ...rest, image_urls: [...(item.image_urls ?? [])], pricing_slabs: (slabs ?? []).map(row => ({
+    setDraft({ ...rest, image_urls: [...(item.image_urls ?? [])], pricing_slabs: (slabs ?? []).map((row: { id: string; size_label: string; min_quantity: number; max_quantity: number | null; price: number | string; price_unit: PricingSlab["price_unit"]; sort_order: number }) => ({
       id: row.id, size_label: row.size_label, min_quantity: row.min_quantity, max_quantity: row.max_quantity,
       price: Number(row.price), price_unit: row.price_unit, sort_order: row.sort_order,
-    })) });
+    })), prices_include_gst: item.prices_include_gst ?? false,
+      shipping_included: item.shipping_included ?? false,
+      custom_brand_tags_available: item.custom_brand_tags_available ?? false,
+    });
     setEditingId(id);
   }
   function closeEditor() {
