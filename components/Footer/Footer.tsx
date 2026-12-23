@@ -6,7 +6,6 @@ import {
   Sparkles,
   ShieldCheck,
   HeartHandshake,
-  MapPin,
   Phone,
 } from "lucide-react";
 import { FaInstagram, FaWhatsapp } from "react-icons/fa";
@@ -17,7 +16,7 @@ export default async function Footer() {
   const supabase = await createClient();
 
   const { data: settings, error } = await supabase
-    .from("public_store_settings")
+    .from("public_footer_settings")
     .select("*")
     .maybeSingle();
 
@@ -25,27 +24,23 @@ export default async function Footer() {
     console.error("Footer settings error:", error);
   }
 
-  const fullAddress = [
-    settings?.address_line_1,
-    settings?.city,
-    settings?.state,
-    settings?.postal_code,
-  ]
-    .filter(Boolean)
-    .join(", ");
-
-  const phone = settings?.primary_phone || "";
+  const phone = settings?.customer_support_phone || settings?.primary_phone || "";
   const whatsapp =
     settings?.whatsapp_number ||
+    settings?.customer_support_phone ||
     settings?.primary_phone ||
     "";
+  const whatsappDigits = whatsapp.replace(/\D/g, "");
+  const whatsappInternational = whatsappDigits.startsWith("91") ? whatsappDigits : `91${whatsappDigits}`;
+  const wholesaleEnquiryUrl = whatsappDigits
+    ? `https://wa.me/${whatsappInternational}?text=${encodeURIComponent("Hello Vaishnavi Collections, I would like to discuss a wholesale/bulk requirement. Please help me with product details, available colours, approximate quantities, pricing and catalogue options.")}`
+    : "/contact";
 
   const instagram =
     settings?.instagram_enabled
       ? settings?.instagram_url || ""
       : "";
 
-  const mapsUrl = settings?.google_business_url || "";
 
   const madeToOrderEnabled =
     settings?.order_preparation_enabled ?? false;
@@ -245,27 +240,7 @@ export default async function Footer() {
                   <Phone size={17} />
                 </Link>
                 )}
-                {mapsUrl && (
-                <Link
-                  href={mapsUrl}
-    target="_blank"
-    rel="noopener noreferrer"
-    aria-label={`Find ${shopName}`}
-                  className="
-                    flex h-10 w-10 items-center justify-center
-                    rounded-full
-                    border border-white/10
-                    bg-white/5
-                    text-white/65
-                    transition-all duration-300
-                    hover:border-[#D4AF37]/50
-                    hover:bg-[#D4AF37]
-                    hover:text-[#071A35]
-                  "
-                >
-                  <MapPin size={17} />
-                </Link>
-)}
+
                {whatsapp && (
   <a
     href={`https://wa.me/91${whatsapp.replace(/\D/g, "")}`}
@@ -471,13 +446,20 @@ export default async function Footer() {
               </h3>
 
               <p className="mt-5 text-sm leading-6 text-white/55">
-                Looking for something specific or interested in a
-                made-to-order item? Get in touch with us and we'll be happy
-                to assist.
+                Need help with a retail order or planning a bulk purchase?
+                Contact us for product details, wholesale quotes, available
+                fabric and colour options, or to request catalogue assistance.
               </p>
 
-              <Link
-                href="/contact"
+              <div className="mt-5 space-y-3">
+                {phone && <a href={"tel:" + phone} className="flex items-center gap-3 text-sm text-white/70 hover:text-[#D4AF37]"><Phone size={16} className="shrink-0 text-[#D4AF37]" /><span>{phone}</span></a>}
+                {whatsapp && <a href={"https://wa.me/" + (whatsapp.replace(/\D/g, "").startsWith("91") ? whatsapp.replace(/\D/g, "") : "91" + whatsapp.replace(/\D/g, ""))} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 text-sm text-white/70 hover:text-[#D4AF37]"><FaWhatsapp size={16} className="shrink-0 text-[#D4AF37]" /><span>WhatsApp: {whatsapp}</span></a>}
+              </div>
+
+              <a
+                href={wholesaleEnquiryUrl}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="
                   group
                   mt-5
@@ -500,13 +482,12 @@ export default async function Footer() {
                   hover:shadow-xl
                 "
               >
-                Contact Us
-
+                Discuss Your Bulk Requirement
                 <ArrowRight
                   size={15}
                   className="transition-transform duration-200 group-hover:translate-x-1"
                 />
-              </Link>
+              </a>
 
               <div className="mt-6 rounded-xl border border-white/10 bg-white/[0.03] p-4">
                 <div className="flex items-start gap-3">

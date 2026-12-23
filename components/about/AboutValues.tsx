@@ -34,7 +34,7 @@ const values = [
 
 export default function AboutValues() {
   return (
-    <section className="bg-[#F8F6F1] px-5 py-20 sm:px-8 sm:py-24 lg:px-10">
+    <section className="bg-[#F8F6F1] px-5 py-12 sm:px-8 sm:py-10 lg:px-10">
       <div className="mx-auto max-w-7xl">
         <div className="max-w-2xl">
           <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#C9A227]">
@@ -46,14 +46,14 @@ export default function AboutValues() {
           </h2>
         </div>
 
-        <div className="mt-12 grid gap-4 sm:grid-cols-2">
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
           {values.map((value) => {
             const Icon = value.icon;
 
             return (
               <div
                 key={value.number}
-                className="group rounded-3xl border border-[#0B1F3A]/10 bg-white p-7 transition duration-300 hover:-translate-y-1 hover:border-[#C9A227]/40 sm:p-8"
+                className="group rounded-3xl border border-[#0B1F3A]/10 bg-white p-5 transition duration-300 hover:-translate-y-1 hover:border-[#C9A227]/40 sm:p-6"
               >
                 <div className="flex items-start justify-between">
                   <span className="text-sm font-bold tracking-[0.2em] text-[#C9A227]">
@@ -65,7 +65,7 @@ export default function AboutValues() {
                   </div>
                 </div>
 
-                <h3 className="mt-8 font-serif text-2xl text-[#0B1F3A]">
+                <h3 className="mt-4 font-serif text-2xl text-[#0B1F3A]">
                   {value.title}
                 </h3>
 

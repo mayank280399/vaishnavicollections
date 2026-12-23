@@ -22,7 +22,7 @@ type Product = {
 
 const STATIC_ROUTES = [
   "/", "/products", "/about", "/contact", "/handmade",
-  "/shipping-policy", "/refund-returns", "/privacy-policy", "/terms",
+  "/shipping-policy", "/refund-returns", "/privacy-policy", "/terms", "/wholesale",
 ];
 
 function usableSlug(value: string): boolean {

@@ -10,7 +10,7 @@ export default function AboutHero() {
         <div className="absolute -bottom-40 -left-20 h-96 w-96 rounded-full border border-[#C9A227]/10" />
       </div>
 
-      <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-5 py-14 sm:px-8 sm:py-20 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12 lg:px-10 lg:py-24">
+      <div className="relative mx-auto grid max-w-7xl items-center gap-5 px-5 py-10 sm:px-8 sm:py-12 lg:grid-cols-[1.05fr_0.95fr] lg:gap-6 lg:px-10 lg:py-16">
         <div>
           <div className="mb-6 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.25em] text-[#C9A227]">
             <span className="h-px w-10 bg-[#C9A227]" />
@@ -24,13 +24,13 @@ export default function AboutHero() {
             </span>
           </h1>
 
-          <p className="mt-7 max-w-2xl text-base leading-8 text-white/70 sm:text-lg">
+          <p className="mt-4 max-w-2xl text-base leading-8 text-white/70 sm:text-lg">
             Vaishnavi Collections began in 2024 with two varieties of
             bedsheets and a simple thought: good products should be available
             at prices that make sense.
           </p>
 
-          <div className="mt-8 flex flex-wrap items-center gap-4">
+          <div className="mt-4 flex flex-wrap items-center gap-4">
             <Link
               href="/products"
               className="group inline-flex min-h-11 items-center gap-2 rounded-full bg-[#C9A227] px-6 py-3.5 text-sm font-semibold text-[#0B1F3A] transition hover:bg-[#D8B63A]"

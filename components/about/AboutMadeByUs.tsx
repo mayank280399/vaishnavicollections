@@ -6,9 +6,9 @@ import {
 
 export default function AboutMadeByUs() {
   return (
-    <section className="bg-white px-5 py-20 sm:px-8 sm:py-24 lg:px-10">
-      <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
-        <div className="relative overflow-hidden rounded-[2rem] bg-[#0B1F3A] p-8 sm:p-12">
+    <section className="bg-white px-5 py-12 sm:px-8 sm:py-10 lg:px-10">
+      <div className="mx-auto grid max-w-7xl gap-6 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
+        <div className="relative overflow-hidden rounded-[2rem] bg-[#0B1F3A] p-6 sm:p-12">
           <div className="absolute -right-16 -top-16 h-48 w-48 rounded-full border border-[#C9A227]/20" />
           <div className="absolute -bottom-20 -left-12 h-48 w-48 rounded-full border border-[#C9A227]/10" />
 
@@ -17,7 +17,7 @@ export default function AboutMadeByUs() {
               <Scissors size={25} strokeWidth={1.5} />
             </div>
 
-            <p className="mt-12 text-xs font-semibold uppercase tracking-[0.25em] text-[#C9A227]">
+            <p className="mt-4 text-xs font-semibold uppercase tracking-[0.25em] text-[#C9A227]">
               Made By Us
             </p>
 
@@ -25,7 +25,7 @@ export default function AboutMadeByUs() {
               Some things are made with our own hands.
             </h2>
 
-            <div className="mt-10 flex gap-4 border-t border-white/10 pt-7">
+            <div className="mt-4 flex gap-4 border-t border-white/10 pt-7">
               <Sparkles size={19} className="mt-1 shrink-0 text-[#C9A227]" />
               <p className="text-sm leading-7 text-white/60">
                 Handmade details, selected designs and made-to-order work —
@@ -41,7 +41,7 @@ export default function AboutMadeByUs() {
             the things in our collection are made by us, one piece at a time.
           </p>
 
-          <p className="mt-6 text-base leading-8 text-[#0B1F3A]/65 sm:text-lg">
+          <p className="mt-4 text-base leading-8 text-[#0B1F3A]/65 sm:text-lg">
             We make handmade hair accessories, including{" "}
             <strong className="text-[#0B1F3A]">
               satin and organza scrunchies, bows and hair clips.
@@ -52,7 +52,7 @@ export default function AboutMadeByUs() {
             </strong>
           </p>
 
-          <div className="mt-9 grid gap-3 sm:grid-cols-3">
+          <div className="mt-4 grid gap-3 sm:grid-cols-3">
             {["Scrunchies & Bows", "Hair Clips", "Made-to-Order"].map((item) => (
               <div
                 key={item}
@@ -63,7 +63,7 @@ export default function AboutMadeByUs() {
             ))}
           </div>
 
-          <div className="mt-9 flex gap-4 rounded-2xl bg-[#F8F6F1] p-5">
+          <div className="mt-4 flex gap-4 rounded-2xl bg-[#F8F6F1] p-5">
             <HeartHandshake
               size={21}
               className="mt-1 shrink-0 text-[#C9A227]"
