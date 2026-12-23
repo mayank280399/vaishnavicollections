@@ -6,7 +6,6 @@ import {
   Sparkles,
   ShieldCheck,
   HeartHandshake,
-  MapPin,
   Phone,
 } from "lucide-react";
 import { FaInstagram, FaWhatsapp } from "react-icons/fa";
@@ -42,7 +41,6 @@ export default async function Footer() {
       ? settings?.instagram_url || ""
       : "";
 
-  const mapsUrl = settings?.google_business_url || "";
 
   const madeToOrderEnabled =
     settings?.order_preparation_enabled ?? false;
@@ -242,27 +240,7 @@ export default async function Footer() {
                   <Phone size={17} />
                 </Link>
                 )}
-                {mapsUrl && (
-                <Link
-                  href={mapsUrl}
-    target="_blank"
-    rel="noopener noreferrer"
-    aria-label={`Find ${shopName}`}
-                  className="
-                    flex h-10 w-10 items-center justify-center
-                    rounded-full
-                    border border-white/10
-                    bg-white/5
-                    text-white/65
-                    transition-all duration-300
-                    hover:border-[#D4AF37]/50
-                    hover:bg-[#D4AF37]
-                    hover:text-[#071A35]
-                  "
-                >
-                  <MapPin size={17} />
-                </Link>
-)}
+
                {whatsapp && (
   <a
     href={`https://wa.me/91${whatsapp.replace(/\D/g, "")}`}
