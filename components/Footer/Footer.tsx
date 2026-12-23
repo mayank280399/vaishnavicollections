@@ -8,8 +8,6 @@ import {
   HeartHandshake,
   MapPin,
   Phone,
-  Mail,
-  Clock,
 } from "lucide-react";
 import { FaInstagram, FaWhatsapp } from "react-icons/fa";
 import { createClient } from "@/lib/supabase/server";
@@ -27,18 +25,7 @@ export default async function Footer() {
     console.error("Footer settings error:", error);
   }
 
-  const fullAddress = [
-    settings?.address_line_1,
-    settings?.address_line_2,
-    settings?.city,
-    settings?.state,
-    settings?.postal_code,
-  ]
-    .filter(Boolean)
-    .join(", ");
-
   const phone = settings?.customer_support_phone || settings?.primary_phone || "";
-  const email = settings?.customer_support_email || settings?.business_email || "";
   const whatsapp =
     settings?.whatsapp_number ||
     settings?.customer_support_phone ||
@@ -56,9 +43,6 @@ export default async function Footer() {
       : "";
 
   const mapsUrl = settings?.google_business_url || "";
-  const shopHours = settings?.shop_open_time && settings?.shop_close_time ? String(settings.shop_open_time).slice(0, 5) + " – " + String(settings.shop_close_time).slice(0, 5) : "";
-  const onlineEnquiries24Hours = settings?.online_enquiries_24_hours ?? false;
-  const onlineShopping24Hours = settings?.online_shopping_24_hours ?? false;
 
   const madeToOrderEnabled =
     settings?.order_preparation_enabled ?? false;
@@ -492,9 +476,6 @@ export default async function Footer() {
               <div className="mt-5 space-y-3">
                 {phone && <a href={"tel:" + phone} className="flex items-center gap-3 text-sm text-white/70 hover:text-[#D4AF37]"><Phone size={16} className="shrink-0 text-[#D4AF37]" /><span>{phone}</span></a>}
                 {whatsapp && <a href={"https://wa.me/" + (whatsapp.replace(/\D/g, "").startsWith("91") ? whatsapp.replace(/\D/g, "") : "91" + whatsapp.replace(/\D/g, ""))} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 text-sm text-white/70 hover:text-[#D4AF37]"><FaWhatsapp size={16} className="shrink-0 text-[#D4AF37]" /><span>WhatsApp: {whatsapp}</span></a>}
-                {email && <a href={"mailto:" + email} className="flex items-center gap-3 break-all text-sm text-white/70 hover:text-[#D4AF37]"><Mail size={16} className="shrink-0 text-[#D4AF37]" /><span>{email}</span></a>}
-                {fullAddress && <a href={mapsUrl || "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(fullAddress)} target="_blank" rel="noopener noreferrer" className="flex items-start gap-3 text-sm leading-5 text-white/70 hover:text-[#D4AF37]"><MapPin size={16} className="mt-0.5 shrink-0 text-[#D4AF37]" /><span>{fullAddress}</span></a>}
-                {(shopHours || onlineEnquiries24Hours || onlineShopping24Hours) && <div className="flex items-start gap-3 text-sm leading-5 text-white/70"><Clock size={16} className="mt-0.5 shrink-0 text-[#D4AF37]" /><span>{shopHours && <span className="block">Shop: {shopHours}</span>}{onlineEnquiries24Hours && <span className="block">Online enquiries: 24 hours</span>}{onlineShopping24Hours && <span className="block">Online shopping: 24 hours</span>}</span></div>}
               </div>
 
               <a
