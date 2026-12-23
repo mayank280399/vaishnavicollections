@@ -41,7 +41,9 @@ export default async function Footer() {
     "";
   const whatsappDigits = whatsapp.replace(/\\D/g, "");
   const whatsappInternational = whatsappDigits.startsWith("91") ? whatsappDigits : `91${whatsappDigits}`;
-  const wholesaleEnquiryUrl = `https://wa.me/${whatsappInternational}?text=${encodeURIComponent("Hello Vaishnavi Collections, I would like to discuss a wholesale/bulk requirement. Please help me with product details, available colours, approximate quantities, pricing and catalogue options.")}`;
+  const wholesaleEnquiryUrl = whatsappDigits
+    ? `https://wa.me/${whatsappInternational}?text=${encodeURIComponent("Hello Vaishnavi Collections, I would like to discuss a wholesale/bulk requirement. Please help me with product details, available colours, approximate quantities, pricing and catalogue options.")}`
+    : "/contact";
 
   const instagram =
     settings?.instagram_enabled
