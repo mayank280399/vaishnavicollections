@@ -22,6 +22,7 @@ import {
   ShoppingBag,
   ShoppingCart,
   Sparkles,
+  Store,
   Users,
   X,
 } from "lucide-react";
@@ -67,6 +68,11 @@ const navigation: NavigationItem[] = [
         name: "Categories",
         href: "/admin/products/categories",
         icon: FolderTree,
+      },
+      {
+        name: "Wholesale Catalogue",
+        href: "/admin/wholesale-catalogue",
+        icon: Store,
       },
     ],
   },

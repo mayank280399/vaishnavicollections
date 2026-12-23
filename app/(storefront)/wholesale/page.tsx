@@ -1,7 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowRight, CheckCircle2, Palette, PackageCheck, Scissors, Store, Truck, Users } from "lucide-react";
+import { createPublicClient } from "@/lib/supabase/public-server";
+import { ArrowRight, CheckCircle2, Palette, PackageCheck, Scissors, Sparkles, Store, Truck } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Handmade Hair Accessories Wholesale & Bulk Orders | Vaishnavi Collections",
@@ -18,10 +19,10 @@ const products = [
   { title: "Hair Clips & Accessories", description: "Selected handmade hair accessories for boutiques, gift shops and resellers.", icon: PackageCheck },
 ];
 const benefits = [
-  { title: "Made in-house", text: "Handmade hair accessories prepared with care by our team.", icon: Scissors },
-  { title: "Customization options", text: "Discuss preferred colours, designs, materials and combinations.", icon: Palette },
-  { title: "For businesses", text: "Wholesale enquiries welcome from retailers, boutiques and resellers.", icon: Users },
-  { title: "Shipping across India", text: "Shipping options for eligible bulk orders across India.", icon: Truck },
+  { title: "Fabric & finishes", text: "Explore available satin, organza and other fabric variations across selected designs.", icon: Scissors },
+  { title: "Colours & assortments", text: "Ask about available shades, mixed-colour selections and colour combinations for bulk orders.", icon: Palette },
+  { title: "Design details", text: "Choose from selected styles and embellishments; options vary by product and availability.", icon: Sparkles },
+  { title: "Branding & packaging", text: "Custom brand tags and packaging requirements can be discussed for suitable orders.", icon: PackageCheck },
 ];
 const steps = [
   ["01", "Share your requirement", "Tell us the products, quantity, colours and styles you have in mind."],
@@ -37,7 +38,89 @@ const faqs = [
   ["Do you ship wholesale orders outside Delhi?", "We welcome enquiries from across India. Shipping options, charges and timelines are confirmed based on the order and delivery location."],
 ];
 
-export default function WholesalePage() {
+
+type CatalogueItem = {
+  id: string;
+  slug: string;
+  name: string | null;
+  category: string | null;
+  image_urls: string[] | null;
+  whatsapp_number: string | null;
+  wholesale_catalogue_pricing?: { price: number; price_unit: string; min_quantity: number }[];
+};
+
+function CatalogueCard({ item }: { item: CatalogueItem }) {
+  const name = item.name?.trim() || "Handmade hair accessory";
+  const images = Array.isArray(item.image_urls)
+    ? item.image_urls.filter((url): url is string => typeof url === "string" && /^https?:\/\//i.test(url))
+    : [];
+  const priceSlabs = Array.isArray(item.wholesale_catalogue_pricing)
+    ? item.wholesale_catalogue_pricing.filter((slab) => Number.isFinite(Number(slab.price)) && Number(slab.price) > 0)
+    : [];
+  const lowestPrice = priceSlabs.length
+    ? [...priceSlabs].sort((a, b) => Number(a.price) - Number(b.price))[0]
+    : null;
+  const unitLabel = lowestPrice?.price_unit === "DOZEN"
+    ? "dozen"
+    : lowestPrice?.price_unit === "PACK"
+      ? "pack"
+      : "pc";
+  const minOrder = lowestPrice?.min_quantity ?? null;
+  const phone = (item.whatsapp_number ?? "").replace(/\D/g, "");
+  const message = [
+    "Hello Vaishnavi Collections,",
+    "",
+    `I’m interested in the wholesale product: ${name}.`,
+    "Please share the wholesale pricing, MOQ, available colours/designs and bulk order details.",
+  ].join("\n");
+  const enquiryUrl = phone
+    ? `https://wa.me/${phone}?text=${encodeURIComponent(message)}`
+    : `https://wa.me/?text=${encodeURIComponent(message)}`;
+
+  return (
+    <article className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div className="relative aspect-square bg-slate-100">
+        {images[0] ? (
+          <Image src={images[0]} alt={name} fill sizes="(max-width: 640px) 50vw, (max-width: 1280px) 33vw, 25vw" className="object-cover" />
+        ) : (
+          <div className="flex h-full items-center justify-center px-4 text-center text-xs text-slate-400">Product image coming soon</div>
+        )}
+      </div>
+      <div className="p-3 sm:p-4">
+        <p className="text-[10px] font-bold uppercase tracking-wider text-[#A78325]">{item.category?.trim() || "Hair Accessories"}</p>
+        <h3 className="mt-1 text-sm font-extrabold text-[#071A35] sm:text-base"><Link href={`/wholesale/${item.slug}`} className="hover:text-[#A78325]">{name}</Link></h3>
+        <div className="mt-3 min-h-10">
+          {lowestPrice ? <><p className="text-sm font-extrabold text-[#A78325]">Starting from ₹{Number(lowestPrice.price).toLocaleString("en-IN")}/{unitLabel}</p><p className="mt-0.5 text-[11px] text-slate-500">MOQ: {minOrder} pcs</p></> : <p className="text-[11px] text-slate-500">Wholesale pricing on enquiry</p>}
+        </div>
+        <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <a href={enquiryUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 min-w-0 items-center justify-center rounded-lg bg-[#071A35] px-3 py-2 text-center text-xs font-bold leading-tight text-white transition hover:bg-[#102b50]">Enquire on WhatsApp</a>
+          <Link href={`/wholesale/${item.slug}`} className="inline-flex min-h-11 min-w-0 items-center justify-center rounded-lg border border-[#D4AF37] px-3 py-2 text-center text-xs font-bold leading-tight text-[#071A35] transition hover:bg-[#D4AF37]/10">View Details</Link>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+export default async function WholesalePage() {
+  let catalogueItems: CatalogueItem[] = [];
+  try {
+    const supabase = createPublicClient();
+    const { data, error } = await supabase
+      .from("wholesale_catalogue_items")
+      .select("id, slug, name, category, image_urls, whatsapp_number, wholesale_catalogue_pricing(price, price_unit, min_quantity)")
+      .eq("status", "PUBLISHED")
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      console.error("Unable to load wholesale catalogue:", error.message);
+    } else {
+      catalogueItems = (data ?? []).filter((item) => item && typeof item.id === "string") as CatalogueItem[];
+    }
+  } catch (error) {
+    console.error("Wholesale catalogue query failed:", error);
+  }
+
   return (
     <main className="overflow-hidden bg-[#fbfaf7]">
       <section className="relative isolate bg-[#071A35] text-white">
@@ -50,7 +133,7 @@ export default function WholesalePage() {
             <p className="mt-6 max-w-xl text-sm leading-7 text-white/75 sm:text-base">We make handmade scrunchies, bows and selected hair accessories for retailers, boutiques and resellers. Share your preferred colours, designs and quantities and let’s discuss what we can create for your business.</p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <a href={email} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#D4AF37] px-6 py-3 text-sm font-extrabold text-[#071A35] hover:bg-[#E6CB75]">Enquire for Wholesale Pricing <ArrowRight size={17} /></a>
-              <Link href="/handmade" className="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/25 px-6 py-3 text-sm font-bold text-white hover:border-[#D4AF37] hover:bg-white/5">Explore Handmade Collection</Link>
+              <Link href="/handmade" className="inline-flex min-h-12 items-center justify-center rounded-xl border border-white/80 bg-white/5 px-6 py-3 text-sm font-bold text-white transition hover:border-white hover:bg-white hover:text-[#071A35]">Explore Handmade Collection</Link>
             </div>
             <p className="mt-4 text-xs text-white/55">Wholesale enquiries welcome from across India.</p>
           </div>
@@ -62,12 +145,46 @@ export default function WholesalePage() {
           </div>
         </div>
       </section>
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+      <section id="wholesale-catalogue" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
         <div className="mx-auto max-w-2xl text-center"><p className="text-xs font-bold uppercase tracking-[0.2em] text-[#A78325]">Our wholesale range</p><h2 className="mt-3 text-3xl font-black text-[#071A35] sm:text-4xl">Handmade hair accessories for your customers</h2><p className="mt-4 text-sm leading-7 text-slate-600">Build a collection that reflects your store and customers. Start with the styles you need and discuss customization with us.</p></div>
-        <div className="mt-10 grid gap-5 md:grid-cols-3">{products.map(({title,description,icon:Icon})=><article key={title} className="rounded-3xl border border-slate-200 bg-white p-7 shadow-sm transition hover:-translate-y-1 hover:shadow-lg"><span className="flex size-12 items-center justify-center rounded-2xl bg-[#D4AF37]/15 text-[#071A35]"><Icon size={23}/></span><h3 className="mt-5 text-lg font-extrabold text-[#071A35]">{title}</h3><p className="mt-2 text-sm leading-6 text-slate-600">{description}</p></article>)}</div>
+        <div className="mt-8 flex flex-wrap justify-center gap-3 sm:mt-10 sm:gap-5">
+          {catalogueItems.map(item => <div key={item.id} className="min-w-0 w-[calc(50%-0.375rem)] lg:w-[calc(33.333%-0.84rem)] xl:w-[calc(25%-0.94rem)]"><CatalogueCard item={item}/></div>)}
+
+        </div>
       </section>
       <section className="border-y border-slate-200 bg-white"><div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20"><div className="max-w-2xl"><p className="text-xs font-bold uppercase tracking-[0.2em] text-[#A78325]">Made around your requirements</p><h2 className="mt-3 text-3xl font-black text-[#071A35] sm:text-4xl">Your ideas. Our handmade work.</h2><p className="mt-4 text-sm leading-7 text-slate-600">Have a colour palette, design reference or a particular style in mind? Tell us what you are looking for. We’ll discuss available materials and customization possibilities before confirming your order.</p></div><div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{benefits.map(({title,text,icon:Icon})=><div key={title} className="rounded-2xl border border-slate-200 bg-[#fbfaf7] p-5"><Icon className="h-6 w-6 text-[#A78325]"/><h3 className="mt-4 text-sm font-extrabold text-[#071A35]">{title}</h3><p className="mt-2 text-xs leading-5 text-slate-600">{text}</p></div>)}</div></div></section>
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20"><div className="mx-auto max-w-2xl text-center"><p className="text-xs font-bold uppercase tracking-[0.2em] text-[#A78325]">Simple process</p><h2 className="mt-3 text-3xl font-black text-[#071A35] sm:text-4xl">How wholesale orders work</h2></div><div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{steps.map(([num,title,desc])=><div key={num} className="rounded-2xl border border-slate-200 bg-white p-6"><span className="text-sm font-black text-[#A78325]">{num}</span><h3 className="mt-4 text-base font-extrabold text-[#071A35]">{title}</h3><p className="mt-2 text-sm leading-6 text-slate-600">{desc}</p></div>)}</div></section>
+      <section className="border-y border-slate-200 bg-[#f5f1e8]">
+        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
+          <div className="grid gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:items-end">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-[#A78325]">Real order experience</p>
+              <h2 className="mt-3 text-3xl font-black text-[#071A35] sm:text-4xl">Bulk requirements we have worked on</h2>
+            </div>
+            <p className="max-w-2xl text-sm leading-7 text-slate-600 lg:ml-auto">
+              These examples reflect real customer requirements we have handled. They are shared to show the type of work we have experience with, not to promise fixed stock or turnaround times.
+            </p>
+          </div>
+          <div className="mt-9 grid gap-4 md:grid-cols-3">
+            <article className="rounded-3xl border border-slate-200 bg-white p-6">
+              <p className="text-xs font-bold uppercase tracking-[0.15em] text-[#A78325]">Chennai · Tamil Nadu</p>
+              <h3 className="mt-3 text-xl font-extrabold text-[#071A35]">200 scrunchies</h3>
+              <p className="mt-2 text-sm leading-6 text-slate-600">A bulk scrunchie requirement from a customer in Chennai.</p>
+            </article>
+            <article className="rounded-3xl border border-slate-200 bg-white p-6">
+              <p className="text-xs font-bold uppercase tracking-[0.15em] text-[#A78325]">Kanpur · Uttar Pradesh</p>
+              <h3 className="mt-3 text-xl font-extrabold text-[#071A35]">50 scrunchies</h3>
+              <p className="mt-2 text-sm leading-6 text-slate-600">A bulk order requirement for handmade scrunchies.</p>
+            </article>
+            <article className="rounded-3xl border border-slate-200 bg-white p-6">
+              <p className="text-xs font-bold uppercase tracking-[0.15em] text-[#A78325]">Himachal Pradesh</p>
+              <h3 className="mt-3 text-xl font-extrabold text-[#071A35]">Reference-based order</h3>
+              <p className="mt-2 text-sm leading-6 text-slate-600">A customer shared an Amazon design reference and requested different colours and sizes. Parcel pickup was completed the day after packing.</p>
+            </article>
+          </div>
+          <p className="mt-5 text-xs leading-5 text-slate-500">Customer-identifying details are not displayed. Pickup or dispatch is not described as delivery.</p>
+        </div>
+      </section>
       <section className="border-y border-slate-200 bg-white"><div className="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20"><div className="text-center"><p className="text-xs font-bold uppercase tracking-[0.2em] text-[#A78325]">Wholesale FAQs</p><h2 className="mt-3 text-3xl font-black text-[#071A35] sm:text-4xl">A few things you may want to know</h2></div><div className="mt-9 space-y-3">{faqs.map(([q,a])=><details key={q} className="group rounded-2xl border border-slate-200 bg-[#fbfaf7] p-5 open:bg-white"><summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-left text-sm font-bold text-[#071A35]">{q}<span className="text-xl text-[#A78325] transition group-open:rotate-45">+</span></summary><p className="mt-3 pr-6 text-sm leading-7 text-slate-600">{a}</p></details>)}</div></div></section>
       <section className="bg-[#071A35] px-4 py-16 text-center text-white sm:px-6 lg:px-8 lg:py-20"><div className="mx-auto max-w-3xl"><CheckCircle2 className="mx-auto h-9 w-9 text-[#D4AF37]"/><p className="mt-5 text-xs font-bold uppercase tracking-[0.2em] text-[#D4AF37]">Let’s discuss your requirement</p><h2 className="mt-3 text-3xl font-black sm:text-4xl">Ready to create your wholesale collection?</h2><p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-white/70">Send us the products, quantities, colours or design ideas you have in mind. We’ll get back to discuss the possibilities and pricing.</p><a href={email} className="mt-8 inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#D4AF37] px-7 py-3 text-sm font-extrabold text-[#071A35] hover:bg-[#E6CB75]">Start a Wholesale Enquiry <ArrowRight size={17}/></a></div></section>
     </main>

@@ -40,6 +40,7 @@ export type ProductEditorProduct = {
   sku: string | null;
   name: string;
   product_title: string | null;
+  schema_name?: string | null;
   meta_title?: string | null;
   size?: string | null;
   variant_label?: string | null;
@@ -161,6 +162,7 @@ export function ProductForm({
 
   const [productTitle, setProductTitle] =
     useState("");
+  const [schemaName, setSchemaName] = useState("");
 
   const [metaTitle, setMetaTitle] = useState("");
 
@@ -288,6 +290,7 @@ export function ProductForm({
   function resetForm() {
     setName("");
     setProductTitle("");
+    setSchemaName("");
     setMetaTitle("");
     setProductSize("");
     setVariantLabel("");
@@ -445,6 +448,7 @@ export function ProductForm({
     setProductTitle(
       product.product_title ?? ""
     );
+    setSchemaName(product.schema_name ?? "");
     setMetaTitle(product.meta_title ?? "");
     setProductSize(product.size ?? "");
     setVariantLabel(product.variant_label ?? "");
@@ -1235,6 +1239,7 @@ export function ProductForm({
           null,
 
         meta_title: metaTitle.trim() || null,
+        schema_name: schemaName.trim() || null,
 
         size: productSize.trim() || null,
         variant_label: variantLabel.trim() || null,
@@ -1691,6 +1696,20 @@ export function ProductForm({
                 }
                 placeholder="e.g. LG-POS-001"
               />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="schema-name">Structured Data Name (Google Product Schema)</Label>
+              <Input
+                id="schema-name"
+                value={schemaName}
+                onChange={(event) => setSchemaName(event.target.value)}
+                maxLength={150}
+                placeholder="e.g. Premium Satin Scrunchies for Women & Girls – Pack of 5"
+              />
+              <p className="text-xs text-muted-foreground">
+                Short product name used only in Google Product structured data. Your full product title on the website remains unchanged. Leave blank to use the product title automatically.
+              </p>
             </div>
 
             <div className="space-y-2">

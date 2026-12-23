@@ -52,6 +52,10 @@ export type AppSettings = {
 
   // Business hours
   business_hours_enabled: boolean;
+  shop_open_time: string | null;
+  shop_close_time: string | null;
+  online_enquiries_24_hours: boolean;
+  online_shopping_24_hours: boolean;
 
   monday_open: string | null;
   monday_close: string | null;

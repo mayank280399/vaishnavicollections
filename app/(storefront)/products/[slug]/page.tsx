@@ -29,6 +29,7 @@ interface Product {
   name: string;
   slug: string;
   product_title?: string | null;
+  schema_name?: string | null;
   meta_title?: string | null;
   meta_description?: string | null;
   short_description?: string | null;
@@ -86,6 +87,7 @@ export async function generateMetadata({
         slug,
         name,
         product_title,
+        schema_name,
         meta_title,
         meta_description,
         short_description,
@@ -345,6 +347,7 @@ async function ProductContent({
         name,
         slug,
         product_title,
+        schema_name,
         size,
         variant_label,
         description,
@@ -747,7 +750,7 @@ async function ProductContent({
       {
         "@type": "Product",
         "@id": `${productUrl}#product`,
-        name: productName,
+        name: product.schema_name?.trim() || productName,
         url: productUrl,
         description:
           product.short_description?.trim() ||
