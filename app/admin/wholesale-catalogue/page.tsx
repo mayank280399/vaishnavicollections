@@ -54,6 +54,7 @@ export default function WholesaleCatalogueAdminPage() {
   const [editorOpen, setEditorOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [editingLoading, setEditingLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -73,7 +74,7 @@ export default function WholesaleCatalogueAdminPage() {
   useEffect(() => { void load(); }, [load]);
 
   function makeSlug(value: string) {
-    return value.toLowerCase().normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 180);
+    return value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 180);
   }
 
   function startNew() {
@@ -84,7 +85,7 @@ export default function WholesaleCatalogueAdminPage() {
     setNotice("");
   }
   async function startEdit(item: Item) {
-    setEditorOpen(true);
+    setEditingLoading(true);
     setError("");
     setNotice("");
     const { id, created_at, ...rest } = item;
@@ -93,19 +94,39 @@ export default function WholesaleCatalogueAdminPage() {
       .select("*")
       .eq("catalogue_item_id", id)
       .order("sort_order", { ascending: true });
-    if (slabError) setError(slabError.message);
-    setDraft({ ...rest, image_urls: [...(item.image_urls ?? [])], pricing_slabs: (slabs ?? []).map((row: { id: string; size_label: string; min_quantity: number; max_quantity: number | null; price: number | string; price_unit: PricingSlab["price_unit"]; sort_order: number }) => ({
-      id: row.id, size_label: row.size_label, min_quantity: row.min_quantity, max_quantity: row.max_quantity,
-      price: Number(row.price), price_unit: row.price_unit, sort_order: row.sort_order,
-    })), prices_include_gst: item.prices_include_gst ?? false,
+
+    if (slabError) {
+      setEditingLoading(false);
+      setError(`Could not load pricing slabs. Editing was stopped to avoid accidentally deleting existing prices: ${slabError.message}`);
+      return;
+    }
+
+    // Populate the complete draft before opening the editor so typing cannot
+    // be overwritten by a late pricing response.
+    setDraft({
+      ...rest,
+      image_urls: [...(item.image_urls ?? [])],
+      pricing_slabs: (slabs ?? []).map((row: { id: string; size_label: string; min_quantity: number; max_quantity: number | null; price: number | string; price_unit: PricingSlab["price_unit"]; sort_order: number }) => ({
+        id: row.id,
+        size_label: row.size_label,
+        min_quantity: row.min_quantity,
+        max_quantity: row.max_quantity,
+        price: Number(row.price),
+        price_unit: row.price_unit,
+        sort_order: row.sort_order,
+      })),
+      prices_include_gst: item.prices_include_gst ?? false,
       shipping_included: item.shipping_included ?? false,
       custom_brand_tags_available: item.custom_brand_tags_available ?? false,
     });
     setEditingId(id);
+    setEditingLoading(false);
+    setEditorOpen(true);
   }
   function closeEditor() {
     setEditorOpen(false);
     setEditingId(null);
+    setEditingLoading(false);
     setDraft(emptyDraft);
   }
 
@@ -155,11 +176,21 @@ export default function WholesaleCatalogueAdminPage() {
     };
     let itemId = editingId;
     const result = editingId
-      ? await supabase.from("wholesale_catalogue_items").update(payload).eq("id", editingId)
-      : await supabase.from("wholesale_catalogue_items").insert(payload).select("id").single();
-    if (result.error) setError(result.error.message);
-    else {
-      if (!itemId && "data" in result) itemId = result.data?.id ?? null;
+      ? await supabase.from("wholesale_catalogue_items").update(payload).eq("id", editingId).select("*").single()
+      : await supabase.from("wholesale_catalogue_items").insert(payload).select("*").single();
+    if (result.error) {
+      setError(`Could not save catalogue product: ${result.error.message}. Check that your account has OWNER or ADMIN access and that the catalogue migrations have been applied.`);
+    } else if (!result.data?.id) {
+      setError("Supabase did not return the saved catalogue item. The update was not confirmed, so pricing was left unchanged.");
+    } else if (result.data.slug !== slug) {
+      setError(`The database returned the old URL slug ("${result.data.slug}") instead of the new slug ("${slug}"). The item was not treated as saved. Please check the database update trigger or the deployed admin version.`);
+    } else {
+      itemId = result.data.id;
+      // Reflect the database response in the list rather than relying on a
+      // later list refresh to make the edit appear saved.
+      setItems(current => editingId
+        ? current.map(existing => existing.id === itemId ? result.data as Item : existing)
+        : [result.data as Item, ...current]);
       let pricingSaveError: string | null = null;
       if (itemId) {
         const { error: clearError } = await supabase.from("wholesale_catalogue_pricing").delete().eq("catalogue_item_id", itemId);
@@ -203,7 +234,7 @@ export default function WholesaleCatalogueAdminPage() {
     {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p>}
     {notice && <p className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-700">{notice}</p>}
     {editorOpen ? <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
-      <div className="mb-5 flex items-center justify-between"><h2 className="text-lg font-bold text-[#071A35]">{editingId ? "Edit catalogue product" : "New catalogue product"}</h2><button onClick={closeEditor} aria-label="Close editor" className="rounded-lg p-2 hover:bg-slate-100"><X size={18}/></button></div>
+      <div className="mb-5 flex items-center justify-between"><div><h2 className="text-lg font-bold text-[#071A35]">{editingId ? "Edit catalogue product" : "New catalogue product"}</h2>{editingLoading ? <p className="mt-1 text-xs text-slate-500">Loading saved pricing details…</p> : null}</div><button onClick={closeEditor} aria-label="Close editor" className="rounded-lg p-2 hover:bg-slate-100"><X size={18}/></button></div>
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="text-sm font-semibold text-slate-700">Product / design name *<input className={inputClass} value={draft.name} onChange={e=>setDraft(d=>({...d,name:e.target.value,slug:d.slug || makeSlug(e.target.value)}))} placeholder="e.g. Tulip Scrunchie"/></label>
         <label className="text-sm font-semibold text-slate-700">URL slug *<input className={inputClass} value={draft.slug} onChange={e=>setDraft(d=>({...d,slug:e.target.value.toLowerCase().replace(/[^a-z0-9-]/g,"-").replace(/-+/g,"-").replace(/^-|-$/g,"")}))} placeholder="premium-satin-scrunchie"/><span className="mt-1 block text-xs font-normal text-slate-500">Page URL: /wholesale/{draft.slug || "your-product-slug"}</span></label>
@@ -235,7 +266,7 @@ export default function WholesaleCatalogueAdminPage() {
         </div>
         <div className="sm:col-span-2"><div className="flex items-center justify-between"><p className="text-sm font-semibold text-slate-700">Product images</p><label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-xs font-semibold"><ImagePlus size={15}/> Add image<input type="file" accept="image/jpeg,image/png,image/webp" className="hidden" disabled={uploading || draft.image_urls.length >= 6} onChange={e=>{const file=e.target.files?.[0];if(file)void uploadImage(file);e.target.value="";}}/></label></div><p className="mt-1 text-xs text-slate-500">JPG, PNG or WEBP; max 5 MB each, up to 6 images.</p><div className="mt-3 grid grid-cols-3 gap-3 sm:grid-cols-6">{draft.image_urls.map((url,index)=><div key={url} className="relative aspect-square overflow-hidden rounded-lg bg-slate-100"><Image src={url} alt={draft.name || "Wholesale product"} fill sizes="120px" className="object-cover"/><button type="button" onClick={()=>setDraft(d=>({...d,image_urls:d.image_urls.filter((_,i)=>i!==index)}))} className="absolute right-1 top-1 rounded-full bg-white p-1 text-red-600"><X size={14}/></button></div>)}</div>{uploading&&<p className="mt-2 flex items-center gap-2 text-xs text-slate-500"><Loader2 size={14} className="animate-spin"/> Uploading image…</p>}</div>
       </div>
-      <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"><button onClick={closeEditor} className="rounded-lg border px-4 py-2.5 text-sm font-semibold">Cancel</button><button onClick={()=>void save()} disabled={saving || uploading} className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#071A35] px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-60">{saving?<Loader2 size={16} className="animate-spin"/>:<Save size={16}/>} Save product</button></div>
+      <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end"><button onClick={closeEditor} className="rounded-lg border px-4 py-2.5 text-sm font-semibold">Cancel</button><button onClick={()=>void save()} disabled={saving || uploading || editingLoading} className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#071A35] px-5 py-2.5 text-sm font-semibold text-white disabled:opacity-60">{saving?<Loader2 size={16} className="animate-spin"/>:<Save size={16}/>} Save product</button></div>
     </section> : null}
     <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
       {loading ? <div className="flex items-center justify-center gap-2 p-12 text-sm text-slate-500"><Loader2 size={18} className="animate-spin"/> Loading catalogue…</div> : items.length === 0 ? <div className="p-10 text-center"><p className="font-semibold text-[#071A35]">No catalogue products yet</p><p className="mt-1 text-sm text-slate-500">Add your first design to start building the wholesale catalogue.</p></div> : <div className="divide-y divide-slate-100">{items.map(item=><article key={item.id} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center"><div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-slate-100">{item.image_urls?.[0]?<Image src={item.image_urls[0]} alt={item.name} fill sizes="80px" className="object-cover"/>:null}</div><div className="min-w-0 flex-1"><p className="font-bold text-[#071A35]">{item.name}</p><p className="text-xs text-slate-500">{item.category} · /wholesale/{item.slug} · Order {item.sort_order}</p><p className="mt-1 line-clamp-1 text-xs text-slate-500">{item.description}</p></div><select aria-label={`Visibility for ${item.name}`} value={item.status} onChange={e=>void changeStatus(item,e.target.value as Item["status"])} className="rounded-lg border px-3 py-2 text-xs font-semibold"><option value="DRAFT">Draft</option><option value="PUBLISHED">Published</option><option value="HIDDEN">Hidden</option></select><button onClick={()=>startEdit(item)} className="inline-flex items-center justify-center gap-1 rounded-lg border px-3 py-2 text-xs font-semibold"><Pencil size={14}/> Edit</button><button onClick={()=>void remove(item)} aria-label={`Delete ${item.name}`} className="inline-flex items-center justify-center rounded-lg border border-red-100 px-3 py-2 text-red-600"><Trash2 size={14}/></button></article>)}</div>}
