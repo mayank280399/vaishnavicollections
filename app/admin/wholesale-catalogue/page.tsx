@@ -182,6 +182,8 @@ export default function WholesaleCatalogueAdminPage() {
       setError(`Could not save catalogue product: ${result.error.message}. Check that your account has OWNER or ADMIN access and that the catalogue migrations have been applied.`);
     } else if (!result.data?.id) {
       setError("Supabase did not return the saved catalogue item. The update was not confirmed, so pricing was left unchanged.");
+    } else if (result.data.slug !== slug) {
+      setError(`The database returned the old URL slug ("${result.data.slug}") instead of the new slug ("${slug}"). The item was not treated as saved. Please check the database update trigger or the deployed admin version.`);
     } else {
       itemId = result.data.id;
       // Reflect the database response in the list rather than relying on a
