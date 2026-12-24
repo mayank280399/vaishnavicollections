@@ -96,6 +96,15 @@ export default async function WholesaleProductPage({ params }: { params: Promise
     image: images,
     category,
     brand: { "@type": "Brand", name: "Vaishnavi Collections" },
+    ...(pricing.length > 0 ? {
+      offers: pricing.map((row) => ({
+        "@type": "Offer",
+        url: pageUrl,
+        priceCurrency: "INR",
+        price: Number(row.price),
+        description: `${row.size_label} · minimum ${row.min_quantity}${row.max_quantity !== null ? `–${row.max_quantity}` : "+"} quantities · per ${row.price_unit === "DOZEN" ? "dozen" : row.price_unit === "PACK" ? "pack" : "piece"}`,
+      })),
+    } : {}),
   };
 
   return (
