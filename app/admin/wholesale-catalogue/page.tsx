@@ -74,7 +74,7 @@ export default function WholesaleCatalogueAdminPage() {
   useEffect(() => { void load(); }, [load]);
 
   function makeSlug(value: string) {
-    return value.toLowerCase().normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 180);
+    return value.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 180);
   }
 
   function startNew() {
