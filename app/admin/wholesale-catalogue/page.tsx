@@ -95,6 +95,12 @@ export default function WholesaleCatalogueAdminPage() {
       .eq("catalogue_item_id", id)
       .order("sort_order", { ascending: true });
 
+    if (slabError) {
+      setEditingLoading(false);
+      setError(`Could not load pricing slabs. Editing was stopped to avoid accidentally deleting existing prices: ${slabError.message}`);
+      return;
+    }
+
     // Populate the complete draft before opening the editor so typing cannot
     // be overwritten by a late pricing response.
     setDraft({
@@ -116,7 +122,6 @@ export default function WholesaleCatalogueAdminPage() {
     setEditingId(id);
     setEditingLoading(false);
     setEditorOpen(true);
-    if (slabError) setError(`Could not load pricing slabs: ${slabError.message}`);
   }
   function closeEditor() {
     setEditorOpen(false);
