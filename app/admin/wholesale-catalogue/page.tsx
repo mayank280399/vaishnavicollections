@@ -85,7 +85,6 @@ export default function WholesaleCatalogueAdminPage() {
     setNotice("");
   }
   async function startEdit(item: Item) {
-    setEditorOpen(true);
     setEditingLoading(true);
     setError("");
     setNotice("");
@@ -95,16 +94,29 @@ export default function WholesaleCatalogueAdminPage() {
       .select("*")
       .eq("catalogue_item_id", id)
       .order("sort_order", { ascending: true });
-    if (slabError) setError(`Could not load pricing slabs: ${slabError.message}`);
-    setDraft({ ...rest, image_urls: [...(item.image_urls ?? [])], pricing_slabs: (slabs ?? []).map((row: { id: string; size_label: string; min_quantity: number; max_quantity: number | null; price: number | string; price_unit: PricingSlab["price_unit"]; sort_order: number }) => ({
-      id: row.id, size_label: row.size_label, min_quantity: row.min_quantity, max_quantity: row.max_quantity,
-      price: Number(row.price), price_unit: row.price_unit, sort_order: row.sort_order,
-    })), prices_include_gst: item.prices_include_gst ?? false,
+
+    // Populate the complete draft before opening the editor so typing cannot
+    // be overwritten by a late pricing response.
+    setDraft({
+      ...rest,
+      image_urls: [...(item.image_urls ?? [])],
+      pricing_slabs: (slabs ?? []).map((row: { id: string; size_label: string; min_quantity: number; max_quantity: number | null; price: number | string; price_unit: PricingSlab["price_unit"]; sort_order: number }) => ({
+        id: row.id,
+        size_label: row.size_label,
+        min_quantity: row.min_quantity,
+        max_quantity: row.max_quantity,
+        price: Number(row.price),
+        price_unit: row.price_unit,
+        sort_order: row.sort_order,
+      })),
+      prices_include_gst: item.prices_include_gst ?? false,
       shipping_included: item.shipping_included ?? false,
       custom_brand_tags_available: item.custom_brand_tags_available ?? false,
     });
     setEditingId(id);
     setEditingLoading(false);
+    setEditorOpen(true);
+    if (slabError) setError(`Could not load pricing slabs: ${slabError.message}`);
   }
   function closeEditor() {
     setEditorOpen(false);
@@ -159,13 +171,19 @@ export default function WholesaleCatalogueAdminPage() {
     };
     let itemId = editingId;
     const result = editingId
-      ? await supabase.from("wholesale_catalogue_items").update(payload).eq("id", editingId).select("id").maybeSingle()
-      : await supabase.from("wholesale_catalogue_items").insert(payload).select("id").single();
-    if (result.error) setError(`Could not save catalogue product: ${result.error.message}`);
-    else if (!result.data?.id) {
-      setError("The catalogue item was not updated. Your account may not have OWNER or ADMIN permission, or the item may no longer be available. No pricing changes were made.");
-    } else { 
+      ? await supabase.from("wholesale_catalogue_items").update(payload).eq("id", editingId).select("*").single()
+      : await supabase.from("wholesale_catalogue_items").insert(payload).select("*").single();
+    if (result.error) {
+      setError(`Could not save catalogue product: ${result.error.message}. Check that your account has OWNER or ADMIN access and that the catalogue migrations have been applied.`);
+    } else if (!result.data?.id) {
+      setError("Supabase did not return the saved catalogue item. The update was not confirmed, so pricing was left unchanged.");
+    } else {
       itemId = result.data.id;
+      // Reflect the database response in the list rather than relying on a
+      // later list refresh to make the edit appear saved.
+      setItems(current => editingId
+        ? current.map(existing => existing.id === itemId ? result.data as Item : existing)
+        : [result.data as Item, ...current]);
       let pricingSaveError: string | null = null;
       if (itemId) {
         const { error: clearError } = await supabase.from("wholesale_catalogue_pricing").delete().eq("catalogue_item_id", itemId);
