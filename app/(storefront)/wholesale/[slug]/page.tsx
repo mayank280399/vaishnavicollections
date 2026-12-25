@@ -67,13 +67,14 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const category = item.category?.trim() || "Hair Accessories";
   const title = item.meta_title?.trim() || `${name} Wholesale | Vaishnavi Collections`;
   const defaultDescription = item.description?.trim() || `Explore ${name} for wholesale and bulk orders in India. View pricing and available options, and enquire with Vaishnavi Collections.`;
-  const description = item.meta_description?.trim() || defaultDescription;
+  // Use one shared description value for SEO, Open Graph and Twitter metadata.
+  const description = (item.meta_description?.trim() || defaultDescription).slice(0, 160);
   const canonicalPath = `/wholesale/${encodeURIComponent(item.slug)}`;
   const image = validImages(item.image_urls)[0];
 
   return {
     title,
-    description: description.slice(0, 160),
+    description,
     keywords: [
       `${name} wholesale`,
       `${name} bulk order`,
@@ -92,7 +93,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     twitter: {
       card: image ? "summary_large_image" : "summary",
       title,
-      description: description.slice(0, 200),
+      description,
       ...(image ? { images: [image] } : {}),
     },
   };
