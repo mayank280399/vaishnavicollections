@@ -12,6 +12,8 @@ type Item = {
   slug: string;
   category: string;
   description: string | null;
+  meta_title: string | null;
+  meta_description: string | null;
   available_options: string | null;
   customizable: boolean;
   image_urls: string[];
@@ -39,7 +41,7 @@ type Draft = Omit<Item, "id" | "created_at"> & {
   custom_brand_tags_available: boolean;
 };
 const emptyDraft: Draft = {
-  linked_product_id: null, name: "", slug: "", category: "Scrunchies", description: "",
+  linked_product_id: null, name: "", slug: "", category: "Scrunchies", description: "", meta_title: "", meta_description: "",
   available_options: "", customizable: false, image_urls: [], whatsapp_number: "",
   sort_order: 0, status: "DRAFT", pricing_slabs: [], prices_include_gst: false,
   shipping_included: false, custom_brand_tags_available: false,
@@ -240,6 +242,12 @@ export default function WholesaleCatalogueAdminPage() {
         <label className="text-sm font-semibold text-slate-700">URL slug *<input className={inputClass} value={draft.slug} onChange={e=>setDraft(d=>({...d,slug:e.target.value.toLowerCase().replace(/[^a-z0-9-]/g,"-").replace(/-+/g,"-").replace(/^-|-$/g,"")}))} placeholder="premium-satin-scrunchie"/><span className="mt-1 block text-xs font-normal text-slate-500">Page URL: /wholesale/{draft.slug || "your-product-slug"}</span></label>
         <label className="text-sm font-semibold text-slate-700">Category<select className={inputClass} value={draft.category} onChange={e=>setDraft(d=>({...d,category:e.target.value}))}>{["Scrunchies","Bows","Hair Clips","Other Hair Accessories"].map(v=><option key={v}>{v}</option>)}</select></label>
         <label className="text-sm font-semibold text-slate-700 sm:col-span-2">Short description<textarea className={inputClass} rows={2} value={draft.description ?? ""} onChange={e=>setDraft(d=>({...d,description:e.target.value}))} placeholder="Briefly describe this design."/></label>
+        <div className="sm:col-span-2 rounded-xl border border-[#D4AF37]/40 bg-[#fbfaf7] p-4">
+          <h3 className="text-sm font-extrabold text-[#071A35]">Search engine metadata</h3>
+          <p className="mt-1 text-xs leading-5 text-slate-500">Optional custom metadata for this product page and social previews. Leave blank to generate it automatically.</p>
+          <label className="mt-3 block text-sm font-semibold text-slate-700">Meta title<input className={inputClass} maxLength={70} value={draft.meta_title ?? ""} onChange={e=>setDraft(d=>({...d,meta_title:e.target.value}))} placeholder="Product name + Wholesale | Vaishnavi Collections"/><span className="mt-1 block text-right text-xs font-normal text-slate-500">{(draft.meta_title ?? "").length}/70 characters</span></label>
+          <label className="mt-3 block text-sm font-semibold text-slate-700">Meta description<textarea className={inputClass} rows={3} maxLength={160} value={draft.meta_description ?? ""} onChange={e=>setDraft(d=>({...d,meta_description:e.target.value}))} placeholder="Describe this product for people searching for wholesale hair accessories."/><span className="mt-1 block text-right text-xs font-normal text-slate-500">{(draft.meta_description ?? "").length}/160 characters</span></label>
+        </div>
         <label className="text-sm font-semibold text-slate-700 sm:col-span-2">Available options<textarea className={inputClass} rows={2} value={draft.available_options ?? ""} onChange={e=>setDraft(d=>({...d,available_options:e.target.value}))} placeholder="e.g. Satin / organza; multiple colours; size options."/></label>
         <label className="text-sm font-semibold text-slate-700">WhatsApp number (with country code) *<input className={inputClass} value={draft.whatsapp_number} onChange={e=>setDraft(d=>({...d,whatsapp_number:e.target.value}))} placeholder="919876543210" inputMode="numeric"/></label>
         <label className="text-sm font-semibold text-slate-700">Display order<input className={inputClass} type="number" min="0" value={draft.sort_order} onChange={e=>setDraft(d=>({...d,sort_order:Number(e.target.value)}))}/></label>
