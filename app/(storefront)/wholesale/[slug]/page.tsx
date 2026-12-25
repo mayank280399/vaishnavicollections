@@ -150,13 +150,13 @@ export default async function WholesaleProductPage({ params }: { params: Promise
               {item.customizable ? <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-2"><Palette size={15} className="text-[#A78325]"/> Customisation can be discussed</span> : null}
               <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-2"><PackageCheck size={15} className="text-[#A78325]"/> Bulk enquiries welcome</span>
             </div>
-            <div className="mt-6 grid min-w-0 grid-cols-2 gap-2.5 sm:mt-8 sm:flex sm:flex-wrap sm:gap-3">
+            <div className="mt-6 grid min-w-0 grid-cols-3 gap-2 sm:mt-8 sm:gap-3">
               <a
                 href={enquiryUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`Enquire about ${name} on WhatsApp`}
-                className="col-span-2 inline-flex min-h-12 w-full min-w-0 items-center justify-center gap-2 rounded-xl bg-[#071A35] px-3 py-3 text-center text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#102b50] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78325] sm:col-span-1 sm:w-auto sm:px-5"
+                className="inline-flex min-h-12 w-full min-w-0 items-center justify-center gap-1.5 rounded-xl bg-[#071A35] px-1.5 py-2.5 text-center text-xs font-bold leading-tight text-white shadow-sm transition-colors hover:bg-[#102b50] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78325] sm:gap-2 sm:px-4 sm:text-sm"
               >
                 <svg viewBox="0 0 32 32" className="h-[19px] w-[19px] shrink-0 fill-current" aria-hidden="true">
                   <path d="M16.04 2.67A13.2 13.2 0 0 0 4.68 22.6L3 28.73l6.28-1.65a13.27 13.27 0 1 0 6.76-24.41Zm0 24.18a10.9 10.9 0 0 1-5.55-1.52l-.4-.24-3.73.98 1-3.63-.26-.42a10.9 10.9 0 1 1 8.94 4.83Zm5.98-8.17c-.33-.17-1.96-.97-2.27-1.08-.3-.11-.52-.17-.74.17-.22.33-.85 1.08-1.04 1.3-.19.22-.39.25-.72.08-.33-.17-1.4-.52-2.67-1.65-.99-.88-1.66-1.96-1.85-2.29-.19-.33-.02-.51.14-.68.15-.15.33-.39.5-.58.17-.19.22-.33.33-.55.11-.22.06-.41-.03-.58-.08-.17-.74-1.79-1.02-2.45-.27-.64-.54-.55-.74-.56l-.63-.01c-.22 0-.58.08-.88.41-.3.33-1.16 1.13-1.16 2.76s1.19 3.2 1.35 3.42c.17.22 2.34 3.57 5.67 5.01.79.34 1.4.55 1.88.7.79.25 1.51.22 2.08.13.63-.09 1.96-.8 2.24-1.57.28-.77.28-1.43.19-1.57-.08-.14-.3-.22-.63-.39Z"/>
@@ -167,7 +167,7 @@ export default async function WholesaleProductPage({ params }: { params: Promise
                 <a
                   href={`tel:+${callPhone}`}
                   aria-label={`Call Vaishnavi Collections about ${name}`}
-                  className="inline-flex min-h-12 w-full min-w-0 items-center justify-center gap-2 rounded-xl border border-[#D4AF37] bg-white px-3 py-3 text-center text-sm font-bold text-[#071A35] transition-colors hover:bg-[#D4AF37]/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78325] sm:w-auto sm:px-5"
+                  className="inline-flex min-h-12 w-full min-w-0 items-center justify-center gap-1.5 rounded-xl border border-[#D4AF37] bg-white px-1.5 py-2.5 text-center text-xs font-bold leading-tight text-[#071A35] transition-colors hover:bg-[#D4AF37]/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78325] sm:gap-2 sm:px-4 sm:text-sm"
                 >
                   <PhoneCall size={17} aria-hidden="true" />
                   <span>Call</span>
@@ -175,10 +175,10 @@ export default async function WholesaleProductPage({ params }: { params: Promise
               ) : null}
               <Link
                 href="/wholesale#wholesale-catalogue"
-                className="inline-flex min-h-12 w-full min-w-0 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-3 text-center text-sm font-bold text-[#071A35] transition-colors hover:border-[#D4AF37] hover:bg-[#D4AF37]/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78325] sm:w-auto sm:px-5"
+                className="inline-flex min-h-12 w-full min-w-0 items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-1.5 py-2.5 text-center text-xs font-bold leading-tight text-[#071A35] transition-colors hover:border-[#D4AF37] hover:bg-[#D4AF37]/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78325] sm:gap-2 sm:px-4 sm:text-sm"
               >
                 <ArrowLeft size={17} aria-hidden="true" />
-                <span>Back to catalogue</span>
+                <span>Back</span>
               </Link>
             </div>
             <p className="mt-4 text-xs leading-5 text-slate-500">Wholesale pricing, minimum quantities, availability and production timelines are confirmed after we understand your requirement.</p>
