@@ -78,6 +78,7 @@ export default async function WholesaleProductPage({ params }: { params: Promise
   const { data: pricingRows } = await supabase.from("wholesale_catalogue_pricing").select("*").eq("catalogue_item_id", item.id).order("sort_order", { ascending: true });
   const pricing = (pricingRows ?? []) as PricingSlab[];
   const phone = (item.whatsapp_number ?? "").replace(/\D/g, "");
+  const callPhone = phone.length === 10 ? `91${phone}` : phone.startsWith("0") && phone.length === 11 ? `91${phone.slice(1)}` : phone;
   const message = [
     "Hello Vaishnavi Collections,",
     "",
@@ -162,7 +163,7 @@ export default async function WholesaleProductPage({ params }: { params: Promise
               </a>
               {phone ? (
                 <a
-                  href={`tel:+${phone}`}
+                  href={`tel:+${callPhone}`}
                   aria-label={`Call Vaishnavi Collections about ${name}`}
                   className="inline-flex min-h-12 w-full min-w-0 items-center justify-center gap-2 rounded-xl border border-[#D4AF37] bg-white px-3 py-3 text-center text-sm font-bold text-[#071A35] transition-colors hover:bg-[#D4AF37]/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78325] sm:w-auto sm:px-5"
                 >
@@ -175,7 +176,7 @@ export default async function WholesaleProductPage({ params }: { params: Promise
                 className="inline-flex min-h-12 w-full min-w-0 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-3 text-center text-sm font-bold text-[#071A35] transition-colors hover:border-[#D4AF37] hover:bg-[#D4AF37]/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78325] sm:w-auto sm:px-5"
               >
                 <ArrowLeft size={17} aria-hidden="true" />
-                <span>Back</span>
+                <span>Back to catalogue</span>
               </Link>
             </div>
             <p className="mt-4 text-xs leading-5 text-slate-500">Wholesale pricing, minimum quantities, availability and production timelines are confirmed after we understand your requirement.</p>
