@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ArrowRight, CheckCircle2, Palette, PackageCheck, Scissors } from "lucide-react";
+import { ArrowLeft, CheckCircle2, MessageCircle, PhoneCall, Palette, PackageCheck, Scissors } from "lucide-react";
 import { createPublicClient } from "@/lib/supabase/public-server";
 import WholesaleProductGallery from "@/components/wholesale/WholesaleProductGallery";
 import WholesaleAvailableOptions from "@/components/wholesale/WholesaleAvailableOptions";
@@ -149,9 +149,34 @@ export default async function WholesaleProductPage({ params }: { params: Promise
               {item.customizable ? <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-2"><Palette size={15} className="text-[#A78325]"/> Customisation can be discussed</span> : null}
               <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-2"><PackageCheck size={15} className="text-[#A78325]"/> Bulk enquiries welcome</span>
             </div>
-            <div className="mt-6 grid min-w-0 grid-cols-1 gap-3 sm:mt-8 sm:flex sm:flex-row">
-              <a href={enquiryUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 w-full min-w-0 items-center justify-center gap-2 rounded-xl bg-[#071A35] px-4 py-3 text-center text-sm font-bold text-white hover:bg-[#102b50] sm:w-auto sm:px-6">Enquire on WhatsApp <ArrowRight size={17}/></a>
-              <Link href="/wholesale#wholesale-catalogue" className="inline-flex min-h-12 w-full min-w-0 items-center justify-center gap-2 rounded-xl border border-[#D4AF37] px-4 py-3 text-center text-sm font-bold text-[#071A35] hover:bg-[#D4AF37]/10 sm:w-auto sm:px-6"><ArrowLeft size={16}/> Back to catalogue</Link>
+            <div className="mt-6 grid min-w-0 grid-cols-2 gap-2.5 sm:mt-8 sm:flex sm:flex-wrap sm:gap-3">
+              <a
+                href={enquiryUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Enquire about ${name} on WhatsApp`}
+                className="col-span-2 inline-flex min-h-12 w-full min-w-0 items-center justify-center gap-2 rounded-xl bg-[#071A35] px-3 py-3 text-center text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#102b50] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78325] sm:col-span-1 sm:w-auto sm:px-5"
+              >
+                <MessageCircle size={18} aria-hidden="true" />
+                <span>Enquire on WhatsApp</span>
+              </a>
+              {phone ? (
+                <a
+                  href={`tel:+${phone}`}
+                  aria-label={`Call Vaishnavi Collections about ${name}`}
+                  className="inline-flex min-h-12 w-full min-w-0 items-center justify-center gap-2 rounded-xl border border-[#D4AF37] bg-white px-3 py-3 text-center text-sm font-bold text-[#071A35] transition-colors hover:bg-[#D4AF37]/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78325] sm:w-auto sm:px-5"
+                >
+                  <PhoneCall size={17} aria-hidden="true" />
+                  <span>Call</span>
+                </a>
+              ) : null}
+              <Link
+                href="/wholesale#wholesale-catalogue"
+                className="inline-flex min-h-12 w-full min-w-0 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-3 text-center text-sm font-bold text-[#071A35] transition-colors hover:border-[#D4AF37] hover:bg-[#D4AF37]/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78325] sm:w-auto sm:px-5"
+              >
+                <ArrowLeft size={17} aria-hidden="true" />
+                <span>Back</span>
+              </Link>
             </div>
             <p className="mt-4 text-xs leading-5 text-slate-500">Wholesale pricing, minimum quantities, availability and production timelines are confirmed after we understand your requirement.</p>
           </div>
