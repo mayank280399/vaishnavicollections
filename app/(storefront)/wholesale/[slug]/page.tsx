@@ -36,7 +36,7 @@ async function getItem(slug: string): Promise<Item | null> {
   const supabase = createPublicClient();
   const { data, error } = await supabase
     .from("wholesale_catalogue_items")
-    .select("id, slug, name, category, description, available_options, customizable, image_urls, whatsapp_number, prices_include_gst, shipping_included, custom_brand_tags_available")
+    .select("id, slug, name, category, description, meta_title, meta_description, available_options, customizable, image_urls, whatsapp_number, prices_include_gst, shipping_included, custom_brand_tags_available")
     .eq("slug", slug)
     .eq("status", "PUBLISHED")
     .maybeSingle();
@@ -66,14 +66,16 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const name = item.name?.trim() || "Handmade Hair Accessory";
   const category = item.category?.trim() || "Hair Accessories";
   const title = item.meta_title?.trim() || `${name} Wholesale | Vaishnavi Collections`;
-  const defaultDescription = item.description?.trim() || `Explore ${name} for wholesale and bulk orders in India. View pricing and available options, and enquire with Vaishnavi Collections.`;
-  const description = item.meta_description?.trim() || defaultDescription;
+  const seoFallbackDescription = `Explore ${name} for wholesale and bulk orders in India. View pricing and available options, and enquire with Vaishnavi Collections.`;
+  // Keep SEO metadata independent from the short description displayed in page content.
+  // The same custom meta description is shared by Google, Open Graph and Twitter.
+  const metaDescription = (item.meta_description?.trim() || seoFallbackDescription).slice(0, 160);
   const canonicalPath = `/wholesale/${encodeURIComponent(item.slug)}`;
   const image = validImages(item.image_urls)[0];
 
   return {
     title,
-    description: description.slice(0, 160),
+    description: metaDescription,
     keywords: [
       `${name} wholesale`,
       `${name} bulk order`,
@@ -83,7 +85,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     alternates: { canonical: canonicalPath },
     openGraph: {
       title,
-      description,
+      description: metaDescription,
       url: canonicalPath,
       siteName: "Vaishnavi Collections",
       type: "website",
@@ -92,7 +94,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     twitter: {
       card: image ? "summary_large_image" : "summary",
       title,
-      description: description.slice(0, 200),
+      description: metaDescription,
       ...(image ? { images: [image] } : {}),
     },
   };
