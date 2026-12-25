@@ -10,6 +10,8 @@ type Item = {
   id: string;
   slug: string;
   name: string | null;
+  meta_title: string | null;
+  meta_description: string | null;
   category: string | null;
   description: string | null;
   available_options: string | null;
@@ -52,17 +54,47 @@ function validImages(urls: string[] | null): string[] {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const item = await getItem(slug);
-  if (!item) return { title: "Wholesale Product | Vaishnavi Collections", robots: { index: false, follow: true } };
+
+  if (!item) {
+    return {
+      title: "Wholesale Hair Accessories | Vaishnavi Collections",
+      description: "Explore handmade hair accessories for wholesale and bulk orders at Vaishnavi Collections.",
+      robots: { index: false, follow: true },
+    };
+  }
+
   const name = item.name?.trim() || "Handmade Hair Accessory";
   const category = item.category?.trim() || "Hair Accessories";
-  const description = item.description?.trim() || `Explore ${name} for wholesale and bulk requirements from Vaishnavi Collections. Ask us about available options, MOQ and pricing.`;
-  const title = `${name} Wholesale | Vaishnavi Collections`;
+  const title = item.meta_title?.trim() || `${name} Wholesale | Vaishnavi Collections`;
+  const defaultDescription = item.description?.trim() || `Explore ${name} for wholesale and bulk orders in India. View pricing and available options, and enquire with Vaishnavi Collections.`;
+  const description = item.meta_description?.trim() || defaultDescription;
+  const canonicalPath = `/wholesale/${encodeURIComponent(item.slug)}`;
+  const image = validImages(item.image_urls)[0];
+
   return {
     title,
     description: description.slice(0, 160),
-    keywords: [`${name} wholesale`, `${name} bulk order`, `${category} wholesale India`, "handmade hair accessories wholesale"],
-    alternates: { canonical: `/wholesale/${encodeURIComponent(item.slug)}` },
-    openGraph: { title, description: description.slice(0, 200), url: `/wholesale/${encodeURIComponent(item.slug)}`, siteName: "Vaishnavi Collections", type: "website", ...(validImages(item.image_urls)[0] ? { images: [{ url: validImages(item.image_urls)[0], alt: name }] } : {}) },
+    keywords: [
+      `${name} wholesale`,
+      `${name} bulk order`,
+      `${category} wholesale India`,
+      "handmade hair accessories wholesale",
+    ],
+    alternates: { canonical: canonicalPath },
+    openGraph: {
+      title,
+      description,
+      url: canonicalPath,
+      siteName: "Vaishnavi Collections",
+      type: "website",
+      ...(image ? { images: [{ url: image, alt: name }] } : {}),
+    },
+    twitter: {
+      card: image ? "summary_large_image" : "summary",
+      title,
+      description: description.slice(0, 200),
+      ...(image ? { images: [image] } : {}),
+    },
   };
 }
 
