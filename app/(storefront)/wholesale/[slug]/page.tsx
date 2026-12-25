@@ -10,6 +10,8 @@ type Item = {
   id: string;
   slug: string;
   name: string | null;
+  meta_title: string | null;
+  meta_description: string | null;
   category: string | null;
   description: string | null;
   available_options: string | null;
@@ -63,8 +65,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
   const name = item.name?.trim() || "Handmade Hair Accessory";
   const category = item.category?.trim() || "Hair Accessories";
-  const title = `${name} Wholesale | Vaishnavi Collections`;
-  const description = `Explore ${name} for wholesale and bulk orders in India. View pricing and available options, and enquire with Vaishnavi Collections.`;
+  const title = item.meta_title?.trim() || `${name} Wholesale | Vaishnavi Collections`;
+  const defaultDescription = item.description?.trim() || `Explore ${name} for wholesale and bulk orders in India. View pricing and available options, and enquire with Vaishnavi Collections.`;
+  const description = item.meta_description?.trim() || defaultDescription;
   const canonicalPath = `/wholesale/${encodeURIComponent(item.slug)}`;
   const image = validImages(item.image_urls)[0];
 
