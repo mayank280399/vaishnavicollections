@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, CheckCircle2, Palette, PackageCheck, Scissors } from "lucide-react";
 import { createPublicClient } from "@/lib/supabase/public-server";
 import WholesaleProductGallery from "@/components/wholesale/WholesaleProductGallery";
+import WholesaleAvailableOptions from "@/components/wholesale/WholesaleAvailableOptions";
 
 type Item = {
   id: string;
@@ -142,7 +143,7 @@ export default async function WholesaleProductPage({ params }: { params: Promise
               <p className="mt-3 break-words text-[11px] leading-5 text-slate-500 [overflow-wrap:anywhere]">Prices {item.prices_include_gst ? "include" : "exclude"} GST and {item.shipping_included ? "include" : "exclude"} shipping. Confirm the final quote before placing an order.</p>
               {item.customizable || item.custom_brand_tags_available ? <p className="mt-2 text-[11px] leading-5 text-slate-500">{item.customizable ? "Custom colours and sizes can be discussed. " : ""}{item.custom_brand_tags_available ? "Custom brand tags can also be discussed." : ""}</p> : null}
             </section> : null}
-            {item.available_options?.trim() ? <div className="mt-5 min-w-0 rounded-xl border border-slate-200 bg-white p-4 sm:mt-6 sm:p-5"><h2 className="text-sm font-bold text-[#071A35]">Available options</h2><p className="mt-2 break-words whitespace-pre-line text-sm leading-6 text-slate-600 [overflow-wrap:anywhere]">{item.available_options.trim()}</p></div> : null}
+            {item.available_options?.trim() ? <WholesaleAvailableOptions options={item.available_options.trim()} /> : null}
             <div className="mt-4 flex min-w-0 flex-wrap gap-2 text-[11px] font-semibold leading-5 text-slate-600 sm:mt-5 sm:gap-3 sm:text-xs">
               <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-2"><Scissors size={15} className="text-[#A78325]"/> Handmade range</span>
               {item.customizable ? <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-2"><Palette size={15} className="text-[#A78325]"/> Customisation can be discussed</span> : null}
