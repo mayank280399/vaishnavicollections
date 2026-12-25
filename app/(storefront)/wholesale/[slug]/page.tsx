@@ -108,45 +108,55 @@ export default async function WholesaleProductPage({ params }: { params: Promise
   };
 
   return (
-    <main className="min-h-[60vh] bg-[#fbfaf7]">
-      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-        <nav aria-label="Breadcrumb" className="mb-6 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+    <main className="min-h-[60vh] w-full min-w-0 overflow-x-clip bg-[#fbfaf7]">
+      <div className="mx-auto w-full min-w-0 max-w-7xl px-4 py-5 sm:px-6 sm:py-6 lg:px-8">
+        <nav aria-label="Breadcrumb" className="mb-5 flex min-w-0 flex-wrap items-center gap-1.5 text-[11px] leading-5 text-slate-500 sm:mb-6 sm:gap-2 sm:text-xs">
           <Link href="/" className="hover:text-[#A78325]">Home</Link><span>/</span>
           <Link href="/wholesale" className="hover:text-[#A78325]">Wholesale</Link><span>/</span>
-          <span className="font-semibold text-[#071A35]">{name}</span>
+          <span className="min-w-0 break-words font-semibold text-[#071A35] [overflow-wrap:anywhere]">{name}</span>
         </nav>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
-        <div className="grid gap-8 lg:grid-cols-2 lg:gap-14">
+        <div className="grid min-w-0 grid-cols-1 gap-6 sm:gap-8 lg:grid-cols-2 lg:gap-14">
           <WholesaleProductGallery name={name} images={images} />
-          <div className="flex flex-col justify-center">
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#A78325]">{category} · Wholesale</p>
-            <h1 className="mt-3 text-3xl font-black tracking-tight text-[#071A35] sm:text-4xl">{name}</h1>
-            <p className="mt-5 text-sm leading-7 text-slate-600">{description}</p>
+          <div className="flex min-w-0 flex-col justify-center">
+            <p className="break-words text-[10px] font-bold uppercase tracking-[0.16em] text-[#A78325] sm:text-xs">{category} · Wholesale</p>
+            <h1 className="mt-2 break-words text-[clamp(1.75rem,7vw,2.5rem)] font-black leading-tight tracking-tight text-[#071A35] [overflow-wrap:anywhere] sm:mt-3 sm:text-4xl">{name}</h1>
+            <p className="mt-4 break-words text-sm leading-7 text-slate-600 [overflow-wrap:anywhere] sm:mt-5">{description}</p>
             {pricing.length ? <section className="mt-6 rounded-2xl border border-[#D4AF37]/50 bg-white p-4 sm:p-5">
               <h2 className="text-base font-extrabold text-[#071A35]">Wholesale price list</h2>
               <p className="mt-1 text-xs text-slate-500">Rates depend on size and order quantity.</p>
-              <div className="mt-4 overflow-x-auto"><table className="w-full min-w-[420px] text-left text-xs">
-                <thead><tr className="border-b border-slate-200 text-slate-500"><th className="pb-3 pr-3 font-semibold">Size</th><th className="pb-3 pr-3 font-semibold">Quantity</th><th className="pb-3 font-semibold">Price</th></tr></thead>
-                <tbody>{pricing.map(row => <tr key={row.id} className="border-b border-slate-100 last:border-0"><td className="py-3 pr-3 font-semibold text-[#071A35]">{row.size_label}</td><td className="py-3 pr-3 text-slate-600">{row.min_quantity}–{row.max_quantity ?? "Above"} pcs</td><td className="py-3 font-extrabold text-[#A78325]">₹{Number(row.price).toLocaleString("en-IN")} / {row.price_unit === "DOZEN" ? "dozen" : row.price_unit === "PACK" ? "pack" : "pc"}</td></tr>)}</tbody>
-              </table></div>
-              <p className="mt-3 text-[11px] leading-5 text-slate-500">Prices {item.prices_include_gst ? "include" : "exclude"} GST and {item.shipping_included ? "include" : "exclude"} shipping. Confirm the final quote before placing an order.</p>
+              <div className="mt-4 space-y-2.5 sm:hidden">
+                {pricing.map(row => <div key={row.id} className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 rounded-xl border border-slate-100 bg-[#fbfaf7] p-3">
+                  <p className="min-w-0 break-words text-xs font-bold leading-5 text-[#071A35] [overflow-wrap:anywhere]">{row.size_label}</p>
+                  <p className="row-span-2 text-right text-sm font-extrabold text-[#A78325]">₹{Number(row.price).toLocaleString("en-IN")}<span className="block text-[10px] font-semibold text-slate-500">/ {row.price_unit === "DOZEN" ? "dozen" : row.price_unit === "PACK" ? "pack" : "pc"}</span></p>
+                  <p className="text-[11px] leading-4 text-slate-500">{row.min_quantity}–{row.max_quantity ?? "Above"} pcs</p>
+                </div>)}
+              </div>
+              <div className="mt-4 hidden overflow-hidden rounded-xl border border-slate-100 sm:block">
+                <table className="w-full table-fixed text-left text-xs">
+                  <colgroup><col className="w-[40%]"/><col className="w-[32%]"/><col className="w-[28%]"/></colgroup>
+                  <thead><tr className="border-b border-slate-200 bg-[#fbfaf7] text-slate-500"><th className="px-3 py-3 font-semibold">Size</th><th className="px-3 py-3 font-semibold">Quantity</th><th className="px-3 py-3 font-semibold">Price</th></tr></thead>
+                  <tbody>{pricing.map(row => <tr key={row.id} className="border-b border-slate-100 last:border-0"><td className="break-words px-3 py-3 font-semibold text-[#071A35] [overflow-wrap:anywhere]">{row.size_label}</td><td className="break-words px-3 py-3 text-slate-600">{row.min_quantity}–{row.max_quantity ?? "Above"} pcs</td><td className="break-words px-3 py-3 font-extrabold text-[#A78325]">₹{Number(row.price).toLocaleString("en-IN")} / {row.price_unit === "DOZEN" ? "dozen" : row.price_unit === "PACK" ? "pack" : "pc"}</td></tr>)}</tbody>
+                </table>
+              </div>
+              <p className="mt-3 break-words text-[11px] leading-5 text-slate-500 [overflow-wrap:anywhere]">Prices {item.prices_include_gst ? "include" : "exclude"} GST and {item.shipping_included ? "include" : "exclude"} shipping. Confirm the final quote before placing an order.</p>
               {item.customizable || item.custom_brand_tags_available ? <p className="mt-2 text-[11px] leading-5 text-slate-500">{item.customizable ? "Custom colours and sizes can be discussed. " : ""}{item.custom_brand_tags_available ? "Custom brand tags can also be discussed." : ""}</p> : null}
             </section> : null}
-            {item.available_options?.trim() ? <div className="mt-6 rounded-xl border border-slate-200 bg-white p-4"><h2 className="text-sm font-bold text-[#071A35]">Available options</h2><p className="mt-2 text-sm leading-6 text-slate-600">{item.available_options.trim()}</p></div> : null}
-            <div className="mt-5 flex flex-wrap gap-3 text-xs font-semibold text-slate-600">
+            {item.available_options?.trim() ? <div className="mt-5 min-w-0 rounded-xl border border-slate-200 bg-white p-4 sm:mt-6 sm:p-5"><h2 className="text-sm font-bold text-[#071A35]">Available options</h2><p className="mt-2 break-words whitespace-pre-line text-sm leading-6 text-slate-600 [overflow-wrap:anywhere]">{item.available_options.trim()}</p></div> : null}
+            <div className="mt-4 flex min-w-0 flex-wrap gap-2 text-[11px] font-semibold leading-5 text-slate-600 sm:mt-5 sm:gap-3 sm:text-xs">
               <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-2"><Scissors size={15} className="text-[#A78325]"/> Handmade range</span>
               {item.customizable ? <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-2"><Palette size={15} className="text-[#A78325]"/> Customisation can be discussed</span> : null}
               <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-2"><PackageCheck size={15} className="text-[#A78325]"/> Bulk enquiries welcome</span>
             </div>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <a href={enquiryUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#071A35] px-6 py-3 text-sm font-bold text-white hover:bg-[#102b50]">Enquire on WhatsApp <ArrowRight size={17}/></a>
-              <Link href="/wholesale#wholesale-catalogue" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[#D4AF37] px-6 py-3 text-sm font-bold text-[#071A35] hover:bg-[#D4AF37]/10"><ArrowLeft size={16}/> Back to catalogue</Link>
+            <div className="mt-6 grid min-w-0 grid-cols-1 gap-3 sm:mt-8 sm:flex sm:flex-row">
+              <a href={enquiryUrl} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-12 w-full min-w-0 items-center justify-center gap-2 rounded-xl bg-[#071A35] px-4 py-3 text-center text-sm font-bold text-white hover:bg-[#102b50] sm:w-auto sm:px-6">Enquire on WhatsApp <ArrowRight size={17}/></a>
+              <Link href="/wholesale#wholesale-catalogue" className="inline-flex min-h-12 w-full min-w-0 items-center justify-center gap-2 rounded-xl border border-[#D4AF37] px-4 py-3 text-center text-sm font-bold text-[#071A35] hover:bg-[#D4AF37]/10 sm:w-auto sm:px-6"><ArrowLeft size={16}/> Back to catalogue</Link>
             </div>
             <p className="mt-4 text-xs leading-5 text-slate-500">Wholesale pricing, minimum quantities, availability and production timelines are confirmed after we understand your requirement.</p>
           </div>
         </div>
-        <section className="mt-14 rounded-2xl border border-[#D4AF37]/40 bg-white p-6 sm:p-8">
-          <div className="flex items-start gap-3"><CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#A78325]"/><div><h2 className="text-lg font-extrabold text-[#071A35]">Would you like to check the fabric first?</h2><p className="mt-2 text-sm leading-6 text-slate-600">If you would prefer to assess the fabric and finish before placing a bulk order, ask us about paid sample-pack availability. Sample options and charges can be confirmed based on the selected design.</p></div></div>
+        <section className="mt-8 rounded-2xl border border-[#D4AF37]/40 bg-white p-4 sm:mt-14 sm:p-8">
+          <div className="flex min-w-0 items-start gap-3"><CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#A78325]"/><div><h2 className="text-lg font-extrabold text-[#071A35]">Would you like to check the fabric first?</h2><p className="mt-2 text-sm leading-6 text-slate-600">If you would prefer to assess the fabric and finish before placing a bulk order, ask us about paid sample-pack availability. Sample options and charges can be confirmed based on the selected design.</p></div></div>
         </section>
       </div>
     </main>
