@@ -123,25 +123,45 @@ export default async function WholesaleProductPage({ params }: { params: Promise
   const description = item.description?.trim() || `Explore ${name} from the Vaishnavi Collections handmade hair accessories wholesale range. Contact us to discuss bulk quantities, available options and pricing.`;
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") || "https://vaishnavicollections.co.in";
   const pageUrl = `${siteUrl}/wholesale/${encodeURIComponent(item.slug)}`;
-  const structuredData = {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    name,
-    description,
-    url: pageUrl,
-    image: images,
-    category,
-    brand: { "@type": "Brand", name: "Vaishnavi Collections" },
-    ...(pricing.length > 0 ? {
-      offers: pricing.map((row) => ({
-        "@type": "Offer",
+  // Only emit Product rich-result markup when the page has genuine, visible wholesale prices.
+  // Enquiry-only catalogue items must not publish a Product node with fabricated prices or ratings.
+  const schemaOffers = pricing
+    .filter((row) => Number.isFinite(Number(row.price)) && Number(row.price) > 0)
+    .map((row) => ({
+      "@type": "Offer",
+      url: pageUrl,
+      priceCurrency: "INR",
+      price: Number(row.price),
+      description: `${row.size_label} · minimum ${row.min_quantity}${row.max_quantity !== null ? `–${row.max_quantity}` : "+"} quantities · per ${row.price_unit === "DOZEN" ? "dozen" : row.price_unit === "PACK" ? "pack" : "piece"}`,
+    }));
+
+  const structuredData = schemaOffers.length > 0
+    ? {
+        "@context": "https://schema.org",
+        "@type": "Product",
+        name,
+        description,
         url: pageUrl,
-        priceCurrency: "INR",
-        price: Number(row.price),
-        description: `${row.size_label} · minimum ${row.min_quantity}${row.max_quantity !== null ? `–${row.max_quantity}` : "+"} quantities · per ${row.price_unit === "DOZEN" ? "dozen" : row.price_unit === "PACK" ? "pack" : "piece"}`,
-      })),
-    } : {}),
-  };
+        ...(images.length > 0 ? { image: images } : {}),
+        category,
+        brand: { "@type": "Brand", name: "Vaishnavi Collections" },
+        offers: schemaOffers,
+      }
+    : {
+        // No public price or genuine product review exists for this enquiry-only item.
+        // Use WebPage markup so Google does not flag an incomplete Product rich result.
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        name,
+        description,
+        url: pageUrl,
+        ...(images[0] ? {
+          primaryImageOfPage: {
+            "@type": "ImageObject",
+            url: images[0],
+          },
+        } : {}),
+      };;
 
   return (
     <main className="min-h-[60vh] w-full min-w-0 overflow-x-clip bg-[#fbfaf7]">
